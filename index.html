@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>TechFix Digital &amp; Escalável (PTDE) — Centro de Controle Executivo</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --primary-hover: #0353e9;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-strong: 3px solid var(--primary);
+      --state-bar-pos: 3px solid var(--tertiary);
+      --state-bar-warn: 3px solid var(--warning);
+      --state-bar-err: 3px solid var(--error);
+      --state-bar-info: 3px solid var(--primary);
+
+      /* Shared semantic & focus */
+      --positive: #198038;
+      --warning: #7a5500;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Header / Masthead */
+    .exec-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .exec-header-top {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .exec-title {
+      font-size: var(--display-size);
+      margin-top: var(--space-xs);
+    }
+    .exec-lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0 0;
+    }
+    .exec-meta-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .exec-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+    .jump-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons (Carbon square corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-bottom: 2px solid transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-ghost.is-active {
+      background: var(--surface-container);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .btn-danger-arm {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Tags (only tags use --rounded-full) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-positive {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* KPI Hero Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-delta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .kpi-delta.is-pos { color: var(--positive); }
+    .kpi-delta.is-neg { color: var(--error); }
+
+    /* Section Structure */
+    .dash-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      margin-top: var(--space-xs);
+    }
+
+    /* Inline status notification */
+    .status-strip {
+      background: var(--surface-container);
+      border-left: var(--state-bar-info);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .status-strip.is-positive { border-left: var(--state-bar-pos); }
+    .status-strip.is-warning { border-left: var(--state-bar-warn); }
+
+    /* 1. Business Model Canvas (10-col grid for exact 5-over-2 geometry) */
+    .bmc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .bmc-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: var(--space-xs);
+      background: var(--outline-variant);
+      border: var(--rule);
+    }
+    .bmc-block {
+      background: var(--background);
+      border: 0;
+      border-top: 2px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      min-height: 148px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .bmc-block:hover {
+      background: var(--surface-container);
+    }
+    .bmc-block.is-selected {
+      background: var(--primary-container);
+      border-top: var(--indicator-strong);
+    }
+    .bmc-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+    .bmc-block-code {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .bmc-block.is-selected .bmc-block-code {
+      color: var(--on-primary-container);
+    }
+    .bmc-block-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .bmc-mini-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .bmc-block.is-selected .bmc-mini-list {
+      color: var(--on-primary-container);
+    }
+    .bmc-kp { grid-column: span 2; grid-row: span 2; }
+    .bmc-ka { grid-column: span 2; }
+    .bmc-kr { grid-column: span 2; }
+    .bmc-vp { grid-column: span 2; grid-row: span 2; }
+    .bmc-cr { grid-column: span 2; }
+    .bmc-ch { grid-column: span 2; }
+    .bmc-cs { grid-column: span 2; grid-row: span 2; }
+    .bmc-cost { grid-column: span 5; min-height: 124px; }
+    .bmc-rev { grid-column: span 5; min-height: 124px; }
+
+    .bmc-inspector {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* 2. Financial Simulator */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .sim-controls {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .carbon-input, .carbon-select {
+      height: 40px;
+      width: 100%;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .carbon-input-num {
+      text-align: right;
+      padding: 0 var(--space-sm);
+    }
+    .carbon-select {
+      font-family: var(--font-body);
+      padding-right: var(--space-xl);
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 0;
+    }
+    .sim-outputs {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sim-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .charts-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .chart-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 300px;
+      height: 300px;
+      width: 100%;
+    }
+    .assumptions-box {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* 3. Interactive Journey To-Be (7 steps) */
+    .journey-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .journey-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .journey-step-btn {
+      background: var(--surface-container);
+      border: 0;
+      border-top: 2px solid var(--outline-variant);
+      padding: var(--space-md) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      min-height: 132px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .journey-step-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .journey-step-btn.is-active {
+      background: var(--primary-container);
+      border-top: var(--indicator-strong);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .journey-step-btn.is-active .step-num {
+      color: var(--on-primary-container);
+    }
+    .step-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .step-meta-pill {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .journey-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .detail-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      border-left: var(--indicator);
+    }
+    .detail-panel.is-sla { border-left-color: var(--tertiary); }
+    .detail-panel.is-lgpd { border-left-color: var(--data-2); }
+
+    .raci-badges {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .raci-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule);
+      font-size: 0.875rem;
+    }
+    .raci-code {
+      font-family: var(--font-label);
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--background);
+      border: var(--rule);
+      flex-shrink: 0;
+    }
+    .raci-code.is-r { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+    .raci-code.is-a { background: var(--on-surface); color: var(--background); border-color: var(--on-surface); }
+
+    /* Carbon Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody tr.is-highlighted {
+      background: var(--primary-container);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4. Plans & ROI Calculator */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .plan-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      border-top: 2px solid var(--outline-variant);
+    }
+    .plan-card.is-recommended {
+      border-top: var(--indicator-strong);
+      background: var(--background);
+      border-left: var(--rule);
+      border-right: var(--rule);
+      border-bottom: var(--rule);
+    }
+    .plan-price {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .plan-features {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .roi-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .roi-results-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* 5. Thesis & Defense */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .pillar-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .techfox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .qa-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .qa-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .qa-item {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .qa-item.is-defended {
+      border-left-color: var(--tertiary);
+    }
+    .qa-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .qa-question {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .qa-answer {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      max-width: 78ch;
+    }
+
+    .exec-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive adaptations */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bmc-layout { grid-template-columns: 1fr; }
+      .sim-grid { grid-template-columns: 1fr; }
+      .roi-grid { grid-template-columns: 1fr; }
+      .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .journey-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .exec-header-top { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bmc-grid { grid-template-columns: 1fr; }
+      .bmc-kp, .bmc-ka, .bmc-kr, .bmc-vp, .bmc-cr, .bmc-ch, .bmc-cs, .bmc-cost, .bmc-rev {
+        grid-column: span 1;
+        grid-row: span 1;
+        min-height: auto;
+      }
+      .sim-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-pair { grid-template-columns: 1fr; }
+      .journey-track { grid-template-columns: 1fr; }
+      .journey-detail-grid { grid-template-columns: 1fr; }
+      .plans-grid { grid-template-columns: 1fr; }
+      .roi-results-row { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .techfox-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="exec-header">
+      <div class="exec-header-top">
+        <div>
+          <p class="label">PUC-Campinas · Escola de Economia e Negócios · Laboratório de TI · 2026</p>
+          <h1 class="headline exec-title">TechFix <strong>Digital &amp; Escalável</strong> — Centro de Controle PTDE</h1>
+          <p class="exec-lede">
+            Painel executivo integrado para a banca de defesa acadêmica: modelagem de negócio, simulação de viabilidade econômica (400 para 1.000 chamados/mês), arquitetura To-Be com RACI/SLA/LGPD, portfólio de assinaturas PME e tese estratégica com CSAT &gt; 90%.
+          </p>
+        </div>
+        <aside class="exec-meta-box" aria-label="Metadados da Banca">
+          <p class="label">Equipe do Projeto Integrador</p>
+          <p class="subhead">Anna Paula F. Froz · Ivy Wahu · Bruna Finardi</p>
+          <p class="helper">Curso de Administração · 21 Entregáveis Integrados (Escopo, Solução, RACI, LGPD, Marketing, Viabilidade e Plano de Execução).</p>
+        </aside>
+      </div>
+
+      <nav class="exec-nav-bar" aria-label="Navegação entre módulos do painel">
+        <div class="jump-group">
+          <button type="button" class="btn btn-compact btn-ghost" onclick="scrollToSection('sec-bmc')">01. Canvas BMC (9 Blocos)</button>
+          <button type="button" class="btn btn-compact btn-ghost" onclick="scrollToSection('sec-simulador')">02. Viabilidade &amp; Break-Even</button>
+          <button type="button" class="btn btn-compact btn-ghost" onclick="scrollToSection('sec-jornada')">03. Jornada To-Be (7 Etapas)</button>
+          <button type="button" class="btn btn-compact btn-ghost" onclick="scrollToSection('sec-planos')">04. Planos PME &amp; ROI</button>
+          <button type="button" class="btn btn-compact btn-ghost" onclick="scrollToSection('sec-tese')">05. Tese &amp; Defesa</button>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-compact btn-secondary" onclick="exportSimulationCsv()">
+            <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+            Exportar Cenário (.csv)
+          </button>
+          <button type="button" id="btn-reset-state" class="btn btn-compact btn-ghost" onclick="handleResetState(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+            Restaurar Padrão
+          </button>
+        </div>
+      </nav>
+
+      <div id="global-status" class="status-strip" role="status" aria-live="polite">
+        <span class="helper"><strong>Pronto para apresentação:</strong> altere qualquer parâmetro financeiro, clique nos blocos do Canvas ou avance pelas 7 etapas da jornada To-Be; suas simulações são salvas automaticamente na sessão.</span>
+        <span class="tag tag-neutral mono" id="save-indicator">Estado sincronizado</span>
+      </div>
+    </header>
+
+    <!-- TOP-LINE HERO KPIs -->
+    <section aria-label="Indicadores Principais do Projeto">
+      <div class="kpi-grid">
+        <div class="kpi-tile key-tile">
+          <p class="label">Escala Simulada / Mês</p>
+          <p class="key-value" id="hero-volume">1.000</p>
+          <span class="kpi-delta is-pos" id="hero-volume-delta">+150% vs. baseline de 400</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="label">Meta Qualidade (CSAT)</p>
+          <p class="key-value">&gt; 90%</p>
+          <span class="kpi-delta is-pos">Alerta automático se nota &lt; 90%</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="label">Receita Mensal Simulada</p>
+          <p class="key-value" id="hero-revenue">R$ 159.000</p>
+          <span class="kpi-delta" id="hero-mrr-share">MRR Recorrente: 66,0%</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="label">Margem EBITDA Simulada</p>
+          <p class="key-value" id="hero-margin">33,3%</p>
+          <span class="kpi-delta is-pos" id="hero-breakeven">Break-Even: 370 chamados/mês</span>
+        </div>
+        <div class="kpi-tile">
+          <p class="label">Resolução Remota</p>
+          <p class="key-value" id="hero-remote">85%</p>
+          <span class="kpi-delta" id="hero-unit-cost">Custo variável: R$ 75,08/chamado</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 1: BUSINESS MODEL CANVAS -->
+    <section id="sec-bmc" class="dash-section">
+      <div class="section-head">
+        <div>
+          <p class="label">Módulo 01 · Arquitetura do Modelo de Negócio</p>
+          <h2 class="headline section-title">Business Model Canvas <strong>Interativo (9 Blocos)</strong></h2>
+        </div>
+        <span class="helper">Clique em qualquer bloco do Canvas para inspecionar evidências, entregáveis PTDE e riscos associados.</span>
+      </div>
+
+      <div class="bmc-layout">
+        <div class="bmc-grid" role="group" aria-label="Blocos do Business Model Canvas">
+          <button type="button" class="bmc-block bmc-kp" data-bmc="kp" onclick="selectBmcBlock('kp')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Parcerias Principais</p>
+              <span class="bmc-block-code">KP</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Software acesso remoto criptografado</li>
+              <li>APIs WhatsApp &amp; gateways Pix/Cartão</li>
+              <li>Parcerias B2B &amp; DPO / Jurídico LGPD</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-ka" data-bmc="ka" onclick="selectBmcBlock('ka')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Atividades-Chave</p>
+              <span class="bmc-block-code">KA</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Triagem automática &amp; suporte remoto</li>
+              <li>Gestão de SLAs e pesquisa CSAT</li>
+              <li>Capacitação TechFox (62h) &amp; SEO/Ads</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-vp is-selected" data-bmc="vp" onclick="selectBmcBlock('vp')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Proposta de Valor</p>
+              <span class="bmc-block-code">VP</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Suporte remoto instantâneo sem deslocamento</li>
+              <li>SLAs garantidos por assinatura PME</li>
+              <li>Transparência sem jargões &amp; CSAT &gt; 90%</li>
+              <li>Escala de 400 para 1.000 chamados/mês</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-cr" data-bmc="cr" onclick="selectBmcBlock('cr')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Relacionamento</p>
+              <span class="bmc-block-code">CR</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Onboarding estruturado PME</li>
+              <li>Acompanhamento em tempo real + CSAT</li>
+              <li>Comunicação humanizada (CNV)</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-cs" data-bmc="cs" onclick="selectBmcBlock('cs')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Segmentos de Clientes</p>
+              <span class="bmc-block-code">CS</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>PMEs corporativas (planos mensais Bronze, Prata, Ouro)</li>
+              <li>Empresas locais com demanda reprimida preventiva</li>
+              <li>Clientes de chamados avulsos digitais</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-kr" data-bmc="kr" onclick="selectBmcBlock('kr')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Recursos Principais</p>
+              <span class="bmc-block-code">KR</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Plataforma Web/Mobile &amp; Triagem (PI própria)</li>
+              <li>Dashboard Power BI / Grafana</li>
+              <li>Equipe certificada &amp; Logs LGPD</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-ch" data-bmc="ch" onclick="selectBmcBlock('ch')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Canais</p>
+              <span class="bmc-block-code">CH</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>Portal Web, App Mobile &amp; WhatsApp</li>
+              <li>Landing Page, Meta Ads, Google Ads, SEO</li>
+              <li>Checkout Digital transparente</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-cost" data-bmc="cost" onclick="selectBmcBlock('cost')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Estrutura de Custos</p>
+              <span class="bmc-block-code">C$</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>OPEX Fixo: Plataforma Web/Mobile, licenças SaaS, equipe núcleo, marketing e governança LGPD</li>
+              <li>OPEX Variável: Sessões remotas, raras visitas presenciais, impostos e taxas de gateway</li>
+            </ul>
+          </button>
+
+          <button type="button" class="bmc-block bmc-rev" data-bmc="rev" onclick="selectBmcBlock('rev')">
+            <div class="bmc-block-head">
+              <p class="bmc-block-title">Fontes de Receita</p>
+              <span class="bmc-block-code">R$</span>
+            </div>
+            <ul class="bmc-mini-list">
+              <li>MRR Recorrente: Assinaturas mensais PME (Bronze, Prata e Ouro) com SLAs diferenciados</li>
+              <li>Transacional: Chamados Avulsos digitais liquidados via Pix, Cartão ou Faturamento</li>
+            </ul>
+          </button>
+        </div>
+
+        <aside class="bmc-inspector" aria-live="polite">
+          <div>
+            <p class="label" id="bmc-ins-code">BLOCO VP · VISÃO DO CANVAS</p>
+            <h3 class="subhead" id="bmc-ins-title">Proposta de Valor</h3>
+          </div>
+          <p class="helper" id="bmc-ins-summary"></p>
+          <div>
+            <p class="label">Evidências e Especificações no PTDE</p>
+            <ul class="inspector-list" id="bmc-ins-points"></ul>
+          </div>
+          <div>
+            <p class="label">Entregáveis Vinculados</p>
+            <div class="tag-row" id="bmc-ins-tags"></div>
+          </div>
+          <div class="layer">
+            <p class="label">Métrica / Governança Crítica</p>
+            <p class="helper" id="bmc-ins-kpi"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: SIMULADOR FINANCEIRO & BREAK-EVEN -->
+    <section id="sec-simulador" class="dash-section">
+      <div class="section-head">
+        <div>
+          <p class="label">Módulo 02 · Análise Quantitativa, Cenários e Viabilidade (36 Meses)</p>
+          <h2 class="headline section-title">Simulador de <strong>Escala &amp; Ponto de Equilíbrio</strong></h2>
+        </div>
+        <span class="helper">Alterne entre o cenário atual (400) e a meta de expansão (1.000 chamados/mês) para validar margens, MRR e break-even.</span>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="jump-group" role="group" aria-label="Marcos de Escala do Projeto">
+          <button type="button" class="btn btn-compact btn-ghost" id="preset-400" onclick="applySimPreset('atual')">Atual: 400/mês (Manual)</button>
+          <button type="button" class="btn btn-compact btn-ghost" id="preset-700" onclick="applySimPreset('ano1')">Ano 1: 700/mês (Transição)</button>
+          <button type="button" class="btn btn-compact btn-ghost is-active" id="preset-1000" onclick="applySimPreset('ano2')">Meta Ano 2: 1.000/mês</button>
+          <button type="button" class="btn btn-compact btn-ghost" id="preset-1200" onclick="applySimPreset('ano3')">Ano 3: 1.200/mês</button>
+        </div>
+
+        <div class="action-group">
+          <label for="sim-scenario-select" class="label">Cenário Macro:</label>
+          <select id="sim-scenario-select" class="carbon-select" style="width: auto; min-width: 200px;" onchange="changeMacroScenario(this.value)">
+            <option value="conservador">Conservador (Mix básico)</option>
+            <option value="base" selected>Base (Recomendado PTDE)</option>
+            <option value="otimista">Otimista (Alta adoção Ouro)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <p class="subhead">Parâmetros Operacionais</p>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-volume" class="control-label">Volume Mensal de Chamados</label>
+              <span class="label">200–1.400</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-volume" min="200" max="1400" step="20" value="1000" oninput="syncVolumeFromSlider(this.value)">
+              <input type="number" id="input-volume" class="carbon-input carbon-input-num" min="200" max="1400" step="20" value="1000" aria-label="Valor numérico de volume mensal" oninput="syncVolumeFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-mrr" class="control-label">Adoção de Planos Recorrentes (%)</label>
+              <span class="label">MRR PME</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-mrr" min="10" max="90" step="5" value="70" oninput="syncMrrFromSlider(this.value)">
+              <input type="number" id="input-mrr" class="carbon-input carbon-input-num" min="10" max="90" step="5" value="70" aria-label="Percentual de adoção recorrente" oninput="syncMrrFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-remote" class="control-label">Resolução por Suporte Remoto (%)</label>
+              <span class="label">Meta: 85%</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-remote" min="20" max="95" step="5" value="85" oninput="syncRemoteFromSlider(this.value)">
+              <input type="number" id="input-remote" class="carbon-input carbon-input-num" min="20" max="95" step="5" value="85" aria-label="Percentual de resolução remota" oninput="syncRemoteFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-capex" class="control-label">Investimento Inicial CAPEX (R$)</label>
+              <span class="label">Implantação</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-capex" min="40000" max="160000" step="5000" value="85000" oninput="syncCapexFromSlider(this.value)">
+              <input type="number" id="input-capex" class="carbon-input carbon-input-num" min="40000" max="160000" step="5000" value="85000" aria-label="Valor de investimento inicial CAPEX" oninput="syncCapexFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="assumptions-box">
+            <p class="label">Premissas Explícitas de Modelagem</p>
+            <p class="helper">
+              • <strong>OPEX Fixo Base:</strong> R$ 31.000/mês (Cloud/SaaS, Acesso Remoto, Núcleo Técnico, Gestão, CS, DPO e Marketing).<br>
+              • <strong>OPEX Variável Unitário:</strong> R$ 44/chamado remoto vs. R$ 124/chamado presencial + 12% impostos/gateway.<br>
+              • <strong>Capacidade Técnica:</strong> 135 chamados/técnico no modelo remoto vs. 65 no presencial.
+            </p>
+          </div>
+        </div>
+
+        <!-- Outputs & Charts -->
+        <div class="sim-outputs">
+          <div class="sim-kpi-row">
+            <div class="kpi-tile key-tile">
+              <p class="label">Receita Total / Mês</p>
+              <p class="key-value" id="sim-rev">R$ 159.000</p>
+              <span class="kpi-delta" id="sim-mrr-detail">MRR: R$ 105.000 | Avulso: R$ 54.000</span>
+            </div>
+            <div class="kpi-tile">
+              <p class="label">OPEX Total / Mês</p>
+              <p class="key-value" id="sim-opex">R$ 106.080</p>
+              <span class="kpi-delta" id="sim-opex-split">Fixo: R$ 31.000 | Var: R$ 75.080</span>
+            </div>
+            <div class="kpi-tile">
+              <p class="label">EBITDA Mensal</p>
+              <p class="key-value" id="sim-ebitda">R$ 52.920</p>
+              <span class="kpi-delta is-pos" id="sim-margin-pct">Margem: 33,3% | Payback: 1,6 m*</span>
+            </div>
+            <div class="kpi-tile">
+              <p class="label">Ponto de Equilíbrio</p>
+              <p class="key-value" id="sim-breakeven">370</p>
+              <span class="kpi-delta" id="sim-team-size">Equipe estimada: 9 técnicos</span>
+            </div>
+          </div>
+
+          <div class="charts-pair">
+            <div class="chart-panel">
+              <div>
+                <h3 class="subhead">Ponto de Equilíbrio Operacional (Break-Even)</h3>
+                <p class="label">Receita vs. OPEX Total (R$ mil / mês) por volume de chamados</p>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-breakeven" aria-label="Gráfico de ponto de equilíbrio operacional"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-panel">
+              <div>
+                <h3 class="subhead">Projeção de 36 Meses por Cenário</h3>
+                <p class="label">Evolução de EBITDA mensal (R$ mil) — Conservador, Base e Otimista</p>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-projection" aria-label="Gráfico de projeção financeira de 36 meses"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: FLUXOGRAMA INTERATIVO DA JORNADA TO-BE -->
+    <section id="sec-jornada" class="dash-section">
+      <div class="section-head">
+        <div>
+          <p class="label">Módulo 03 · Desenho de Solução &amp; Governança Operacional</p>
+          <h2 class="headline section-title">Jornada To-Be em <strong>7 Etapas (RACI, SLA &amp; LGPD)</strong></h2>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-compact btn-secondary" onclick="stepJourney(-1)">← Etapa Anterior</button>
+          <button type="button" class="btn btn-compact btn-primary" onclick="stepJourney(1)">Próxima Etapa →</button>
+        </div>
+      </div>
+
+      <div class="journey-filter-bar">
+        <div class="jump-group" role="group" aria-label="Filtro de camada da jornada">
+          <button type="button" class="btn btn-compact btn-ghost is-active" data-layer="all" onclick="setJourneyLayer('all')">Visão Completa</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-layer="raci" onclick="setJourneyLayer('raci')">Foco RACI</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-layer="sla" onclick="setJourneyLayer('sla')">Foco SLA &amp; Operação</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-layer="lgpd" onclick="setJourneyLayer('lgpd')">Foco LGPD &amp; Segurança</button>
+        </div>
+        <span class="helper">Selecione qualquer etapa no fluxo abaixo para auditar responsabilidades, tempos de SLA e controles da Lei Geral de Proteção de Dados.</span>
+      </div>
+
+      <div class="journey-track" role="tablist" aria-label="7 Etapas do Fluxo de Atendimento TechFix">
+        <button type="button" class="journey-step-btn is-active" data-step="0" onclick="selectJourneyStep(0)">
+          <span class="step-num">01 / 07</span>
+          <span class="step-title">Abertura do Chamado</span>
+          <span class="step-meta-pill" id="step-pill-0">Web · App · WhatsApp</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="1" onclick="selectJourneyStep(1)">
+          <span class="step-num">02 / 07</span>
+          <span class="step-title">Triagem e Classificação</span>
+          <span class="step-meta-pill" id="step-pill-1">RBAC &amp; Urgência</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="2" onclick="selectJourneyStep(2)">
+          <span class="step-num">03 / 07</span>
+          <span class="step-title">Diagnóstico e Análise</span>
+          <span class="step-meta-pill" id="step-pill-2">Histórico &amp; Logs</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="3" onclick="selectJourneyStep(3)">
+          <span class="step-num">04 / 07</span>
+          <span class="step-title">Decisão de Atendimento</span>
+          <span class="step-meta-pill" id="step-pill-3">85% Remoto vs. 15% Campo</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="4" onclick="selectJourneyStep(4)">
+          <span class="step-num">05 / 07</span>
+          <span class="step-title">Execução do Serviço</span>
+          <span class="step-meta-pill" id="step-pill-4">Conexão Criptografada</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="5" onclick="selectJourneyStep(5)">
+          <span class="step-num">06 / 07</span>
+          <span class="step-title">Pagamento e Conclusão</span>
+          <span class="step-meta-pill" id="step-pill-5">Checkout &amp; Tokenização</span>
+        </button>
+        <button type="button" class="journey-step-btn" data-step="6" onclick="selectJourneyStep(6)">
+          <span class="step-num">07 / 07</span>
+          <span class="step-title">Avaliação Final (CSAT)</span>
+          <span class="step-meta-pill" id="step-pill-6">Meta &gt; 90% &amp; Retenção</span>
+        </button>
+      </div>
+
+      <div class="journey-detail-grid" aria-live="polite">
+        <div class="detail-panel" id="panel-op">
+          <p class="label" id="j-step-code">ETAPA 01 · OPERAÇÃO TO-BE</p>
+          <h3 class="subhead" id="j-step-title">Abertura do Chamado</h3>
+          <p class="helper" id="j-step-desc"></p>
+          <div>
+            <p class="label">Entradas &amp; Entregáveis do Fluxo</p>
+            <ul class="inspector-list" id="j-step-io"></ul>
+          </div>
+        </div>
+
+        <div class="detail-panel is-sla" id="panel-raci">
+          <p class="label">Governança RACI &amp; Parâmetros de SLA</p>
+          <div class="raci-badges" id="j-raci-list"></div>
+          <div class="layer">
+            <p class="label">Meta de SLA Aplicada</p>
+            <p class="helper" id="j-sla-rule"></p>
+          </div>
+        </div>
+
+        <div class="detail-panel is-lgpd" id="panel-lgpd">
+          <p class="label">Conformidade LGPD &amp; Segurança da Informação</p>
+          <p class="subhead" id="j-lgpd-pillar"></p>
+          <ul class="inspector-list" id="j-lgpd-controls"></ul>
+          <div class="tag-row" id="j-lgpd-tags"></div>
+        </div>
+      </div>
+
+      <!-- Compact RACI Reference Matrix -->
+      <div>
+        <p class="label" style="margin-bottom: var(--space-sm);">Matriz Consolidada de Responsabilidades (RACI) — Operação &amp; Governança PTDE</p>
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Etapa da Jornada To-Be</th>
+                <th>Gerente de Projetos (GP)</th>
+                <th>Coord. de Operações</th>
+                <th>Líder Técnico de TI</th>
+                <th>Equipe de Suporte</th>
+                <th>Gerente de CS</th>
+                <th>DPO / Jurídico</th>
+              </tr>
+            </thead>
+            <tbody id="raci-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: PORTFÓLIO DE PLANOS & CALCULADORA ROI -->
+    <section id="sec-planos" class="dash-section">
+      <div class="section-head">
+        <div>
+          <p class="label">Módulo 04 · Portfólio Comercial PME &amp; Valor ao Cliente</p>
+          <h2 class="headline section-title">Planos Recorrentes <strong>(Bronze, Prata, Ouro e Avulso)</strong> &amp; ROI</h2>
+        </div>
+        <span class="helper">Estrutura de SLAs parametrizados na plataforma core com calculadora interativa de economia para o contratante PME.</span>
+      </div>
+
+      <div class="plans-grid">
+        <article class="plan-card">
+          <div>
+            <span class="tag tag-neutral">Sob Demanda</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Avulso Digital</h3>
+            <p class="helper">Atendimento pontual sem contrato recorrente</p>
+          </div>
+          <p class="plan-price">R$ 180 <span class="label">/ chamado</span></p>
+          <ul class="plan-features">
+            <li>SLA padrão comercial (até 24h úteis)</li>
+            <li>Triagem digital e orçamento transparente</li>
+            <li>Suporte remoto ou visita cobrada à parte</li>
+            <li>Checkout digital via Pix ou Cartão</li>
+          </ul>
+        </article>
+
+        <article class="plan-card">
+          <div>
+            <span class="tag tag-neutral">PME Inicial</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Plano Bronze</h3>
+            <p class="helper">Suporte Preventivo PME (até 4 chamados/mês)</p>
+          </div>
+          <p class="plan-price">R$ 490 <span class="label">/ mês</span></p>
+          <ul class="plan-features">
+            <li>SLA Padrão (1ª resposta em até 4h úteis)</li>
+            <li>Atendimento remoto essencial incluso</li>
+            <li>Cobertura básica de redes e software</li>
+            <li>Faturamento mensal recorrente</li>
+          </ul>
+        </article>
+
+        <article class="plan-card is-recommended">
+          <div>
+            <span class="tag">Mais Procurado PME</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Plano Prata</h3>
+            <p class="helper">Suporte Intermediário (até 8 chamados/mês)</p>
+          </div>
+          <p class="plan-price">R$ 960 <span class="label">/ mês</span></p>
+          <ul class="plan-features">
+            <li>SLA Prioritário (1ª resposta em até 2h úteis)</li>
+            <li>Atendimento remoto instantâneo</li>
+            <li>Suporte preventivo e corretivo contínuo</li>
+            <li>Relatórios periódicos de chamados e SLA</li>
+          </ul>
+        </article>
+
+        <article class="plan-card">
+          <div>
+            <span class="tag tag-positive">Alta Urgência</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Plano Ouro</h3>
+            <p class="helper">Suporte Avançado PME (até 14 chamados/mês)</p>
+          </div>
+          <p class="plan-price">R$ 1.890 <span class="label">/ mês</span></p>
+          <ul class="plan-features">
+            <li>SLA de Alta Urgência (resposta em até 30 min)</li>
+            <li>Prioridade máxima na fila de triagem</li>
+            <li>Suporte remoto + visitas presenciais inclusas</li>
+            <li>Acompanhamento dedicado CSAT &gt; 90%</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- ROI Calculator -->
+      <div class="roi-grid">
+        <div class="sim-controls">
+          <p class="subhead">Calculadora de ROI para PME Contratante</p>
+          <p class="helper">Simule o impacto financeiro da redução de tempo de máquina parada (downtime) ao migrar do suporte reativo para assinatura.</p>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-workstations" class="control-label">Computadores / Estações na PME</label>
+              <span class="label">5–80</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-workstations" min="5" max="80" step="1" value="18" oninput="syncWorkstationsFromSlider(this.value)">
+              <input type="number" id="input-workstations" class="carbon-input carbon-input-num" min="5" max="80" step="1" value="18" aria-label="Número de estações de trabalho" oninput="syncWorkstationsFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-pme-tickets" class="control-label">Chamados Estimados / Mês</label>
+              <span class="label">2–20</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-pme-tickets" min="2" max="20" step="1" value="7" oninput="syncPmeTicketsFromSlider(this.value)">
+              <input type="number" id="input-pme-tickets" class="carbon-input carbon-input-num" min="2" max="20" step="1" value="7" aria-label="Chamados estimados por mês na PME" oninput="syncPmeTicketsFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-downtime-cost" class="control-label">Custo Médio por Hora Parada (R$)</label>
+              <span class="label">Produtividade</span>
+            </div>
+            <div class="dual-input-row">
+              <input type="range" id="slider-downtime-cost" min="50" max="400" step="10" value="120" oninput="syncDowntimeFromSlider(this.value)">
+              <input type="number" id="input-downtime-cost" class="carbon-input carbon-input-num" min="50" max="400" step="10" value="120" aria-label="Custo médio por hora parada em reais" oninput="syncDowntimeFromInput(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-outputs">
+          <div class="roi-results-row">
+            <div class="kpi-tile key-tile">
+              <p class="label">Plano Ideal Recomendado</p>
+              <p class="key-value" id="roi-best-plan">Plano Prata</p>
+              <span class="kpi-delta is-pos" id="roi-best-reason">Menor custo total (Serviço + Downtime)</span>
+            </div>
+            <div class="kpi-tile">
+              <p class="label">Economia Mensal Estimada</p>
+              <p class="key-value" id="roi-monthly-savings">R$ 3.696</p>
+              <span class="kpi-delta is-pos" id="roi-hours-saved">32,9h produtivas recuperadas/mês</span>
+            </div>
+            <div class="kpi-tile">
+              <p class="label">ROI da Assinatura PME</p>
+              <p class="key-value" id="roi-pct">385%</p>
+              <span class="kpi-delta" id="roi-compare-avulso">vs. R$ 6.720 no modelo avulso</span>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div>
+              <h3 class="subhead">Custo Total Mensal para a PME (Contrato + Custo de Máquina Parada)</h3>
+              <p class="label">Comparação em R$/mês entre atendimento avulso tradicional e os 3 planos recorrentes</p>
+            </div>
+            <div class="chart-box" style="min-height: 260px; height: 260px;">
+              <canvas id="chart-roi" aria-label="Comparativo de custo total mensal entre planos"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical SLA Comparison Table -->
+      <div class="table-wrap">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>Critério Contratual &amp; Operacional</th>
+              <th>Avulso Digital</th>
+              <th>Plano Bronze</th>
+              <th>Plano Prata (Recomendado)</th>
+              <th>Plano Ouro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Modelo de Faturamento</strong></td>
+              <td>Por chamado (Checkout Pix/Cartão)</td>
+              <td>Mensal recorrente (R$ 490/mês)</td>
+              <td>Mensal recorrente (R$ 960/mês)</td>
+              <td>Mensal corporativo (R$ 1.890/mês)</td>
+            </tr>
+            <tr>
+              <td><strong>SLA de 1ª Resposta (Triagem)</strong></td>
+              <td>Até 24h úteis</td>
+              <td>Até 4h úteis (Padrão)</td>
+              <td>Até 2h úteis (Prioritário)</td>
+              <td>Até 30 min (Alta Urgência)</td>
+            </tr>
+            <tr>
+              <td><strong>Canal de Execução Principal</strong></td>
+              <td>Remoto ou presencial orçado</td>
+              <td>Suporte remoto essencial</td>
+              <td>Suporte remoto instantâneo</td>
+              <td>Remoto instantâneo + visitas inclusas</td>
+            </tr>
+            <tr>
+              <td><strong>Manutenção Preventiva &amp; Relatórios</strong></td>
+              <td>Não incluso</td>
+              <td>Cobertura básica redes/software</td>
+              <td>Preventivo + relatórios periódicos</td>
+              <td>Preventivo avançado + CSAT &gt; 90% dedicado</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5: PAINEL DE DEFESA DA TESE ESTRATÉGICA -->
+    <section id="sec-tese" class="dash-section">
+      <div class="section-head">
+        <div>
+          <p class="label">Módulo 05 · Síntese Executiva para Banca Examinadora</p>
+          <h2 class="headline section-title">Defesa da Tese: <strong>Escala Digital com CSAT &gt; 90%</strong></h2>
+        </div>
+        <span class="helper">Como transformar uma assistência técnica tradicional (400 chamados) em serviço digital escalável (1.000 chamados) sem perda de qualidade.</span>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <p class="label">Pilar 01 · Escala sem Filiais</p>
+          <h3 class="subhead">Desacoplamento Físico</h3>
+          <p class="helper">
+            A substituição do atendimento manual (telefone/WhatsApp presencial) por portal integrado e conexão remota criptografada dobra a produtividade por técnico (65 para 135 chamados/mês) e reduz o Break-Even de 599 para 370 chamados, sem abrir sedes físicas nem vender hardware.
+          </p>
+        </article>
+        <article class="pillar-card">
+          <p class="label">Pilar 02 · Receita Previsível</p>
+          <h3 class="subhead">Conversão para MRR</h3>
+          <p class="helper">
+            O portfólio Bronze, Prata e Ouro captura a demanda reprimida das PMEs locais por suporte preventivo. Aos 1.000 chamados/mês (70% recorrentes), o MRR atinge R$ 105 mil/mês, blindando o fluxo de caixa contra sazonalidades do atendimento avulso.
+          </p>
+        </article>
+        <article class="pillar-card">
+          <p class="label">Pilar 03 · Qualidade &amp; Pessoas</p>
+          <h3 class="subhead">Capacitação TechFox &amp; CSAT</h3>
+          <p class="helper">
+            Escalar 150% mantendo CSAT &gt; 90% exige capital intelectual: 62h de trilha por colaborador (36h Hard Skills + 26h Soft Skills), Daily Standups de 15 min focadas em métricas, comunicação sem jargões e alerta automático ao CS se qualquer avaliação ficar abaixo de 90%.
+          </p>
+        </article>
+        <article class="pillar-card">
+          <p class="label">Pilar 04 · Blindagem Jurídica</p>
+          <h3 class="subhead">LGPD &amp; Propriedade Intelectual</h3>
+          <p class="helper">
+            Titularidade TechFix sobre Plataforma Web/App, Triagem Automática e Dashboard em tempo real, combinada a licenças homologadas (acesso remoto, APIs, gateway). Fluxo 100% aderente à LGPD: opt-in explícito, RBAC, logs auditáveis e tokenização sem guarda de cartão.
+          </p>
+        </article>
+      </div>
+
+      <!-- TechFox & IP Governance -->
+      <div class="techfox-grid">
+        <div class="layer">
+          <p class="label">Capital Intelectual · Plano de Capacitação TechFox (62h Totais)</p>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 var(--space-sm) 0;">Trilhas Técnicas &amp; Comportamentais</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Trilha</th>
+                  <th>Carga</th>
+                  <th>Módulos &amp; Conteúdo Core</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Hard Skills</strong></td>
+                  <td class="num-col">36h</td>
+                  <td>Acesso Remoto Seguro, Gestão de Tickets/SLA, LGPD, Dashboard Operacional, Clean Code, APIs, Microsserviços, CI/CD e Dados &amp; IA.</td>
+                </tr>
+                <tr>
+                  <td><strong>Soft Skills</strong></td>
+                  <td class="num-col">26h</td>
+                  <td>Atendimento Digital Humanizado, Liderança Situacional, Gestão &amp; Feedback, Matriz Eisenhower, Comunicação Não-Violenta (CNV) e Foco em CSAT.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="layer">
+          <p class="label">Governança de Ativos · Direitos e Propriedade Intelectual</p>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 var(--space-sm) 0;">Ativos Proprietários vs. Licenciamento SaaS</h3>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Categoria</th>
+                  <th>Ativo / Sistema</th>
+                  <th>Regime Jurídico</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>TechFix (Próprio)</strong></td>
+                  <td>Plataforma Web, App Mobile, Triagem Automática e Dashboard SLA/CSAT</td>
+                  <td>Propriedade intelectual exclusiva TechFix</td>
+                </tr>
+                <tr>
+                  <td><strong>Terceiros (SaaS)</strong></td>
+                  <td>Conexão Remota Criptografada, WhatsApp API e Gateway de Pagamento</td>
+                  <td>Licenciamento homologado &amp; termos de API</td>
+                </tr>
+                <tr>
+                  <td><strong>Protocolo Diretoria</strong></td>
+                  <td>Reunião executiva mensal via Teams</td>
+                  <td>Relatório PDF enviado com 24h de antecedência</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Banca Q&A -->
+      <div>
+        <div class="qa-controls" style="margin-bottom: var(--space-md);">
+          <div>
+            <p class="subhead">Simulador de Defesa perante a Banca (Q&amp;A Estratégico)</p>
+            <p class="helper" id="qa-progress-text">0 de 6 tópicos marcados como defendidos</p>
+          </div>
+          <div class="jump-group" role="group" aria-label="Filtro de perguntas da banca">
+            <button type="button" class="btn btn-compact btn-ghost is-active" data-qa="all" onclick="filterQa('all')">Todos (6)</button>
+            <button type="button" class="btn btn-compact btn-ghost" data-qa="escopo" onclick="filterQa('escopo')">Escopo &amp; Migração</button>
+            <button type="button" class="btn btn-compact btn-ghost" data-qa="financas" onclick="filterQa('financas')">Finanças &amp; Escala</button>
+            <button type="button" class="btn btn-compact btn-ghost" data-qa="lgpd" onclick="filterQa('lgpd')">LGPD &amp; Qualidade</button>
+          </div>
+        </div>
+
+        <div class="qa-list" id="qa-list"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="exec-footer">
+      <p class="label">Fontes Integradas do Projeto TechFix Digital &amp; Escalável (PTDE)</p>
+      <p class="helper">
+        Conteúdo estruturado a partir dos documentos oficiais do caso: Declaração de Escopo (PUC-Campinas Econ), Desenho da Solução To-Be, Equipe e Perfis Profissionais, Atividades do Projeto (Fases 1–6), Rede de Precedência, Processo de Divulgação e Captação, Processo de Inscrição/Cadastro e LGPD, Aspectos de Direitos e Propriedade Intelectual e Caderno Laboratório de TI (Versão 2026). Parâmetros unitários financeiros da simulação apresentados como premissas explícitas de modelagem acadêmica.
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (All grounded in PTDE sources; backtick template literals)
+    // =========================================================================
+    const BMC_DATA = {
+      kp: {
+        code: `BLOCO KP · INFRAESTRUTURA E ECOSSISTEMA`,
+        title: `Parcerias Principais`,
+        summary: `Alianças tecnológicas e jurídicas que viabilizam o suporte remoto sem deslocamento, pagamentos digitais seguros e geração de demanda B2B.`,
+        points: [
+          `Fornecedor de software corporativo homologado de conexão remota criptografada.`,
+          `Provedores de APIs oficiais (WhatsApp Business API) e gateways de pagamento (Pix, Cartão, Faturamento).`,
+          `Fornecedores de infraestrutura/software integrados para abertura automática de tickets por log de erros.`,
+          `Parceiros estratégicos comerciais para indicação de PMEs e Consultoria Jurídica / DPO para auditoria LGPD.`
+        ],
+        tags: [`16. Direitos e PI`, `6. Atividades (Fase 3)`, `14. Divulgação`],
+        kpi: `Disponibilidade das ferramentas terceiras e conformidade contratual de APIs e termos de serviço.`
+      },
+      ka: {
+        code: `BLOCO KA · OPERAÇÃO CENTRAL`,
+        title: `Atividades-Chave`,
+        summary: `Rotinas operacionais, comerciais e de capacitação que sustentam o salto de 400 para 1.000 chamados/mês sem perda de qualidade.`,
+        points: [
+          `Abertura, triagem e classificação automatizada de chamados (Hardware, Software, Redes e urgência).`,
+          `Execução ágil de suporte remoto instantâneo e gestão contínua de SLAs em tempo real.`,
+          `Disparo automático de pesquisa CSAT ao encerramento e tratamento de notas abaixo de 90%.`,
+          `Captação comercial (Meta Ads, Google Ads, SEO, Prospecção Ativa) e capacitação TechFox (62h por técnico).`
+        ],
+        tags: [`2. Desenho da Solução`, `6. Atividades (Fases 2–6)`, `14. Divulgação`],
+        kpi: `Taxa de resolução remota (meta 85%), tempo médio de atendimento (TMA) e cumprimento de SLA.`
+      },
+      kr: {
+        code: `BLOCO KR · ATIVOS ESTRATÉGICOS`,
+        title: `Recursos Principais`,
+        summary: `Combinação de ativos de software proprietários da TechFix, capital intelectual treinado e infraestrutura segura auditável.`,
+        points: [
+          `Ativos Proprietários: Plataforma Web, App Mobile, Módulo de Triagem Automática e Dashboard Power BI/Grafana.`,
+          `Capital Intelectual: Equipe técnica e de CS certificada nas trilhas TechFox (36h Hard + 26h Soft Skills).`,
+          `Licenciamento seguro de conexão remota criptografada e base de logs auditáveis com controle RBAC.`
+        ],
+        tags: [`16. Direitos e PI`, `5. Equipe e Perfis`, `15. Cadastro & LGPD`],
+        kpi: `Produtividade técnica (até 135 chamados/técnico no modelo remoto) e integridade dos logs LGPD.`
+      },
+      vp: {
+        code: `BLOCO VP · VISÃO DO CANVAS`,
+        title: `Proposta de Valor`,
+        summary: `Substituir o suporte técnico reativo e lento por uma operação digital ágil, transparente e previsível para pequenas empresas.`,
+        points: [
+          `Resolução rápida via suporte remoto instantâneo, eliminando tempo e custo de deslocamento físico.`,
+          `Previsibilidade financeira e níveis de serviço garantidos (SLAs) nos planos mensais Bronze, Prata e Ouro.`,
+          `Transparência total do chamado no Portal/App com comunicação clara e livre de jargões técnicos.`,
+          `Garantia de qualidade monitorada com meta de satisfação CSAT acima de 90%.`
+        ],
+        tags: [`1. Declaração de Escopo`, `2. Desenho da Solução`, `16. Direitos e PI`],
+        kpi: `Índice de Satisfação do Cliente (CSAT > 90%) e redução do tempo de inatividade das PMEs.`
+      },
+      cr: {
+        code: `BLOCO CR · EXPERIÊNCIA E RETENÇÃO`,
+        title: `Relacionamento com Clientes`,
+        summary: `Jornada humanizada e orientada a dados desde o onboarding comercial até a pesquisa pós-atendimento.`,
+        points: [
+          `Onboarding estruturado do novo cliente PME na operação de suporte após checkout digital.`,
+          `Comunicação não-violenta (CNV) e linguagem acessível sem jargões técnicos incompreensíveis.`,
+          `Pesquisa automática de CSAT após cada chamado com alerta imediato ao Gerente de CS para notas < 90%.`,
+          `Relatórios periódicos de desempenho e histórico de chamados para planos Prata e Ouro.`
+        ],
+        tags: [`14. Processo de Divulgação`, `6. Atividades (Fase 6)`, `16. Direitos e PI`],
+        kpi: `CSAT > 90%, taxa de retenção mensal de assinantes e Net Revenue Retention.`
+      },
+      ch: {
+        code: `BLOCO CH · AQUISIÇÃO E ENTREGA`,
+        title: `Canais`,
+        summary: `Integração omnichannel de entrada para capturar leads comerciais e centralizar todos os chamados em um ponto único de triagem.`,
+        points: [
+          `Entrega de Serviço: Plataforma Web (Portal do Cliente), Aplicativo Mobile e WhatsApp integrado.`,
+          `Captação e Marketing: Meta Ads, Google Ads, Marketing de Conteúdo/SEO e Prospecção Ativa.`,
+          `Conversão: Landing Page TechFix, demonstração personalizada dos planos e Checkout Digital.`
+        ],
+        tags: [`2. Desenho da Solução`, `14. Divulgação`, `18. Plano de Marketing`],
+        kpi: `Centralização de 100% das solicitações na fila digital única e taxa de conversão do funil comercial.`
+      },
+      cs: {
+        code: `BLOCO CS · MERCADO-ALVO`,
+        title: `Segmentos de Clientes`,
+        summary: `Pequenas e Médias Empresas (PMEs) que dependem de computadores, notebooks e redes e sofrem com paradas operacionais.`,
+        points: [
+          `PMEs corporativas locais com demanda reprimida por planos preventivos mensais sob assinatura.`,
+          `Empresas de pequeno porte que buscam SLAs diferenciados conforme criticidade (Bronze, Prata, Ouro).`,
+          `Clientes pontuais que necessitam de chamados avulsos ágeis com orçamento e pagamento digitais.`
+        ],
+        tags: [`1. Declaração de Escopo`, `Projeto Expansão 2026`],
+        kpi: `Expansão da base ativa para sustentar 1.000 chamados/mês em 2 anos (meta > 65% em planos recorrentes).`
+      },
+      cost: {
+        code: `BLOCO C$ · ESTRUTURA ECONÔMICA`,
+        title: `Estrutura de Custos`,
+        summary: `Substituição de custos variáveis de deslocamento físico por infraestrutura digital escalável e equipe capacitada.`,
+        points: [
+          `Investimento Inicial (CAPEX): Desenvolvimento Web/Mobile/Triagem, infraestrutura remota, adequação LGPD e 62h de treinamento.`,
+          `OPEX Fixo: Hospedagem/Cloud, licenças SaaS remotas e APIs, folha núcleo técnico/gestão/CS, DPO e marketing contínuo.`,
+          `OPEX Variável: Sessões incrementais de atendimento remoto, visitas presenciais residuais (Ouro/Avulso), impostos e taxas de gateway.`
+        ],
+        tags: [`6. Atividades`, `17. Custo Detalhado`, `Projeto Expansão 2026`],
+        kpi: `Redução do custo unitário variável em ~38% ao atingir 85% de resolução remota e Break-Even em 370 chamados/mês.`
+      },
+      rev: {
+        code: `BLOCO R$ · MODELO DE MONETIZAÇÃO`,
+        title: `Fontes de Receita`,
+        summary: `Modelo híbrido que combina previsibilidade de Receita Recorrente Mensal (MRR) com monetização digital de chamados avulsos.`,
+        points: [
+          `Planos Mensais Recorrentes PME: Bronze (preventivo básico), Prata (intermediário prioritário) e Ouro (avançado alta urgência).`,
+          `Chamados Avulsos Digitais: Precificação transparente por atendimento pontual via checkout Pix, Cartão ou Faturamento.`,
+          `Fora de Escopo: Não há comercialização nem fabricação de hardware de redes ou computadores.`
+        ],
+        tags: [`1. Escopo`, `16. Direitos e PI`, `6. Atividades (Fase 4)`],
+        kpi: `Crescimento do MRR para representar 66%+ da receita total aos 1.000 chamados/mês.`
+      }
+    };
+
+    const JOURNEY_STEPS = [
+      {
+        num: `01 / 07`,
+        title: `Abertura do Chamado`,
+        desc: `O cliente PME ou avulso registra a solicitação em um dos canais digitais integrados (Portal Web, App Mobile, WhatsApp ou Comercial). Todos os canais convergem automaticamente para uma fila única, eliminando o atendimento manual fragmentado.`,
+        io: [
+          `Entrada: Solicitação via Web, App ou WhatsApp Business.`,
+          `Processamento: Coleta inicial de nome, e-mail, telefone e descrição técnica do problema.`,
+          `Saída: Ticket único gerado com protocolo e acompanhamento em tempo real.`
+        ],
+        raci: [
+          { role: `Equipe de Suporte / Portal`, code: `R`, desc: `Recepciona e valida protocolo inicial` },
+          { role: `Coordenador de Operações`, code: `A`, desc: `Garante disponibilidade da entrada única` },
+          { role: `Gerente de CS`, code: `C`, desc: `Monitora clareza da comunicação ao cliente` },
+          { role: `DPO / Jurídico`, code: `I`, desc: `Audita registro de consentimento inicial` }
+        ],
+        sla: `Registro instantâneo (24/7 no portal/app) com confirmação automática de protocolo em menos de 1 minuto.`,
+        lgpdPillar: `Coleta Mínima, Opt-In & Termos de Uso`,
+        lgpdControls: [
+          `Formulário online seguro capturando exclusivamente dados essenciais à triagem técnica.`,
+          `Consentimento explícito (opt-in) e aceite formal dos Termos de Uso e Política de Privacidade.`,
+          `Não armazenamento de dados financeiros sensíveis no cadastro inicial.`
+        ],
+        lgpdTags: [`Opt-In Explícito`, `Finalidade Específica`, `Minimização de Dados`]
+      },
+      {
+        num: `02 / 07`,
+        title: `Triagem e Classificação`,
+        desc: `O módulo proprietário de triagem automatizada classifica o chamado por categoria (Hardware, Software, Redes), identifica o nível de contrato (Avulso, Bronze, Prata ou Ouro) e atribui a prioridade e o SLA correspondente.`,
+        io: [
+          `Entrada: Ticket recém-aberto na fila única.`,
+          `Processamento: Algoritmo de roteamento por categoria, urgência e plano contratado.`,
+          `Saída: Chamado priorizado na fila técnica com relógio de SLA iniciado.`
+        ],
+        raci: [
+          { role: `Módulo Automático / Líder Técnico`, code: `R`, desc: `Executa e calibra regras de roteamento` },
+          { role: `Coordenador de Operações`, code: `A`, desc: `Responde pelo cumprimento da fila por SLA` },
+          { role: `Gerente de Projetos (GP)`, code: `C`, desc: `Valida parametrização de regras por plano` },
+          { role: `DPO / Jurídico`, code: `I`, desc: `Verifica aplicação de RBAC por perfil` }
+        ],
+        sla: `Triagem automatizada imediata; 1ª resposta humana garantida em até 30 min (Ouro), 2h (Prata), 4h (Bronze) ou 24h (Avulso).`,
+        lgpdPillar: `Classificação de Dados & Controle RBAC`,
+        lgpdControls: [
+          `Classificação interna do grau de sensibilidade dos dados anexados ao chamado.`,
+          `Atribuição estrita de funções via RBAC (Role-Based Access Control): técnicos acessam apenas tickets atribuídos.`,
+          `Segregação entre dados cadastrais, históricos técnicos e informações de faturamento.`
+        ],
+        lgpdTags: [`RBAC`, `Níveis de Acesso`, `Princípio da Necessidade`]
+      },
+      {
+        num: `03 / 07`,
+        title: `Diagnóstico e Análise`,
+        desc: `O técnico analisa a descrição do incidente cruzando com o histórico do equipamento/cliente na plataforma e eventuais logs automáticos de erro integrados com fornecedores de software/infraestrutura.`,
+        io: [
+          `Entrada: Chamado classificado + histórico do cliente na plataforma.`,
+          `Processamento: Pré-diagnóstico técnico e verificação de recorrência preventiva.`,
+          `Saída: Plano de ação técnica e estimativa de complexidade definidos.`
+        ],
+        raci: [
+          { role: `Equipe de Suporte`, code: `R`, desc: `Realiza análise técnica e consulta histórico` },
+          { role: `Líder Técnico de TI`, code: `A`, desc: `Aprova protocolos de diagnóstico N2/fornecedores` },
+          { role: `Coordenador de Operações`, code: `C`, desc: `Aloca especialista em casos críticos` },
+          { role: `Gerente de CS`, code: `I`, desc: `Acompanha casos com reincidência em PMEs` }
+        ],
+        sla: `Conclusão do diagnóstico preliminar dentro de 25% do tempo total da janela de SLA do plano contratado.`,
+        lgpdPillar: `Acesso Restrito ao Histórico Técnico`,
+        lgpdControls: [
+          `Consulta ao histórico de chamados protegida por autenticação de sessão e trilha de auditoria.`,
+          `Protocolo seguro na abertura automática de chamados por log de erros junto a terceiros, sem vazar dados pessoais.`
+        ],
+        lgpdTags: [`Histórico Auditável`, `Pseudonimização em Logs`, `Segurança N2`]
+      },
+      {
+        num: `04 / 07`,
+        title: `Decisão de Atendimento`,
+        desc: `Árvore de decisão operacional define se o incidente será solucionado via suporte remoto instantâneo (meta de 85% dos casos) ou se exige escalonamento para atendimento presencial (falha física severa ou cobertura Ouro).`,
+        io: [
+          `Entrada: Diagnóstico preliminar e elegibilidade do plano contratado.`,
+          `Processamento: Validação de viabilidade remota vs. necessidade física + aprovação de orçamento (se avulso).`,
+          `Saída: Ordem de execução remota imediata ou agendamento de visita técnica.`
+        ],
+        raci: [
+          { role: `Equipe de Suporte / Coord. Operações`, code: `R`, desc: `Define modalidade e agenda janela` },
+          { role: `Coordenador de Operações`, code: `A`, desc: `Autoriza deslocamentos presenciais excepcionais` },
+          { role: `Líder Técnico de TI`, code: `C`, desc: `Valida critérios técnicos de escalonamento` },
+          { role: `Gerente de Projetos (GP)`, code: `I`, desc: `Monitora meta de 85% de resolução remota` }
+        ],
+        sla: `Decisão imediata após diagnóstico; emissão de token de acesso remoto em até 5 minutos após aceite do cliente.`,
+        lgpdPillar: `Autorização Explícita de Sessão Remota`,
+        lgpdControls: [
+          `Geração de token único de sessão para conexão remota com autorização ativa do usuário titular.`,
+          `Transparência prévia sobre escopo da intervenção e limites de acesso ao equipamento.`
+        ],
+        lgpdTags: [`Token de Sessão`, `Autorização do Titular`, `Escopo Limitado`]
+      },
+      {
+        num: `05 / 07`,
+        title: `Execução do Serviço`,
+        desc: `O técnico executa a correção via software homologado de conexão remota criptografada (ou visita presencial quando aplicável), mantendo comunicação clara, educativa e sem jargões técnicos com o usuário da PME.`,
+        io: [
+          `Entrada: Ordem de execução e token de conexão remota autorizada.`,
+          `Processamento: Correção de software, rede ou suporte preventivo/corretivo.`,
+          `Saída: Incidente resolvido, testes funcionais validados e relatório técnico registrado.`
+        ],
+        raci: [
+          { role: `Equipe de Suporte`, code: `R`, desc: `Executa reparo remoto ou presencial com CNV` },
+          { role: `Líder Técnico de TI`, code: `A`, desc: `Assegura padrão técnico e segurança da conexão` },
+          { role: `Coordenador de Operações`, code: `C`, desc: `Gerencia estouros potenciais de SLA` },
+          { role: `DPO / Jurídico`, code: `I`, desc: `Recebe alertas de monitoramento de logs` }
+        ],
+        sla: `Resolução alvo dentro do SLA contratual, atualizando o status em tempo real no Portal/App e no Dashboard Operacional.`,
+        lgpdPillar: `Conexão Criptografada & Logs de Auditoria`,
+        lgpdControls: [
+          `Túnel de acesso remoto criptografado ponta a ponta via software corporativo homologado.`,
+          `Registro imutável de atividades (logs de conexão, início/fim e diagnósticos) para auditoria operacional.`,
+          `Monitoramento seguro impedindo captura ou cópia não autorizada de arquivos sensíveis do cliente.`
+        ],
+        lgpdTags: [`Criptografia Ponta a Ponta`, `Logs de Auditoria`, `Monitoramento Seguro`]
+      },
+      {
+        num: `06 / 07`,
+        title: `Pagamento e Conclusão`,
+        desc: `Encerramento técnico do chamado com liquidação financeira digital transparente: faturamento mensal consolidado para assinantes (Bronze, Prata, Ouro) ou Checkout Digital integrado (Pix, Cartão de Crédito) para avulsos.`,
+        io: [
+          `Entrada: Confirmação de resolução técnica pelo usuário.`,
+          `Processamento: Baixa de saldo do plano ou cobrança automatizada no gateway.`,
+          `Saída: Chamado encerrado, nota/recibo emitido e histórico atualizado.`
+        ],
+        raci: [
+          { role: `Gateway / Sistema + Coord. Operações`, code: `R`, desc: `Processa cobrança e encerra ticket` },
+          { role: `Gerente de Projetos / Diretoria`, code: `A`, desc: `Aprova regras de faturamento e conciliação` },
+          { role: `Líder Técnico de TI`, code: `C`, desc: `Mantém integração segura com gateway` },
+          { role: `DPO / Jurídico`, code: `I`, desc: `Audita tokenização financeira` }
+        ],
+        sla: `Compensação instantânea (Pix/Cartão) e encerramento formal no sistema em menos de 2 minutos após validação.`,
+        lgpdPillar: `Checkout Digital & Tokenização Financeira`,
+        lgpdControls: [
+          `Processamento de pagamentos via gateway homologado com tokenização de dados bancários/cartão.`,
+          `Proibição estrita de armazenamento de dados sensíveis de cartão de crédito nos servidores da TechFix.`,
+          `Retenção apenas dos registros fiscais exigidos por lei.`
+        ],
+        lgpdTags: [`Tokenização`, `Zero Guarda de Cartão`, `PCI / LGPD`]
+      },
+      {
+        num: `07 / 07`,
+        title: `Avaliação Final (CSAT)`,
+        desc: `Disparo automático da pesquisa de satisfação ao término de cada chamado. Os indicadores alimentam o Dashboard em tempo real (Power BI / Grafana) e notas inferiores a 90% disparam alerta imediato para ação corretiva do CS.`,
+        io: [
+          `Entrada: Chamado concluído e liquidado.`,
+          `Processamento: Coleta de nota CSAT + atualização automática de KPIs de SLA.`,
+          `Saída: Métricas consolidadas para governança e ciclo contínuo de melhoria.`
+        ],
+        raci: [
+          { role: `Gerente de CS`, code: `R`, desc: `Monitora CSAT e trata alertas abaixo de 90%` },
+          { role: `Gerente de Projetos (GP)`, code: `A`, desc: `Consolida relatório mensal para a Diretoria` },
+          { role: `Coordenador de Operações`, code: `C`, desc: `Ajusta escala técnica conforme desvios` },
+          { role: `Patrocinador / Diretoria`, code: `I`, desc: `Recebe relatório PDF 24h antes da reunião mensal` }
+        ],
+        sla: `Pesquisa enviada imediatamente após encerramento; tratativa proativa de qualquer nota < 90% em até 24h úteis.`,
+        lgpdPillar: `Direitos do Titular, Retenção & Exclusão Segura`,
+        lgpdControls: [
+          `Canal dedicado para solicitações do titular (acesso, correção, portabilidade ou exclusão de dados).`,
+          `Política clara de retenção de dados vinculada à vigência contratual e prazos legais.`,
+          `Exclusão segura e anonimização de logs após o término do prazo definido.`
+        ],
+        lgpdTags: [`Direitos do Titular`, `Política de Retenção`, `Exclusão Segura`]
+      }
+    ];
+
+    const RACI_TABLE_ROWS = [
+      { step: `01. Abertura do Chamado`, gp: `I`, coord: `A`, lead: `C`, sup: `R`, cs: `C`, dpo: `I` },
+      { step: `02. Triagem e Classificação`, gp: `C`, coord: `A`, lead: `R`, sup: `I`, cs: `I`, dpo: `I` },
+      { step: `03. Diagnóstico e Análise`, gp: `I`, coord: `C`, lead: `A`, sup: `R`, cs: `I`, dpo: `—` },
+      { step: `04. Decisão de Atendimento`, gp: `I`, coord: `A`, lead: `C`, sup: `R`, cs: `I`, dpo: `—` },
+      { step: `05. Execução do Serviço`, gp: `I`, coord: `C`, lead: `A`, sup: `R`, cs: `I`, dpo: `I` },
+      { step: `06. Pagamento e Conclusão`, gp: `A`, coord: `R`, lead: `C`, sup: `I`, cs: `I`, dpo: `I` },
+      { step: `07. Avaliação Final (CSAT)`, gp: `A`, coord: `C`, lead: `I`, sup: `I`, cs: `R`, dpo: `C` }
+    ];
+
+    const QA_ITEMS = [
+      {
+        id: `qa1`,
+        cat: `escopo`,
+        catLabel: `Escopo & Migração`,
+        q: `Como garantir a migração para a plataforma digital sem interromper os 400 chamados mensais já ativos?`,
+        a: `Conforme a Fase 2 e 3 da Rede de Precedência, adotamos implantação paralela (Shadow Run + Homologação QA/UAT) antes do Go-Live. Todos os canais atuais (telefone e WhatsApp) são integrados à fila única de triagem sem desligar o atendimento vigente, enquanto a equipe já conclui as 62h das Trilhas TechFox antes da virada operacional.`
+      },
+      {
+        id: `qa2`,
+        cat: `escopo`,
+        catLabel: `Escopo & Migração`,
+        q: `Se uma PME pedir troca física de servidores, cabeamento estruturado ou compra de notebooks, a TechFix atende?`,
+        a: `Não. A Declaração de Escopo (Item 5 — Limites do Projeto) define explicitamente que está fora do escopo a fabricação ou comercialização de hardware de redes/computadores, bem como a abertura de novas filiais físicas. O foco estratégico é 100% digitalização, suporte remoto e gestão preventiva.`
+      },
+      {
+        id: `qa3`,
+        cat: `financas`,
+        catLabel: `Finanças & Escala`,
+        q: `Por que o modelo tradicional não escala e o que prova matematicamente a viabilidade dos 1.000 chamados/mês?`,
+        a: `No modelo presencial tradicional (30% remoto), o custo variável por deslocamento eleva o ponto de equilíbrio para ~599 chamados/mês, acima da capacidade física atual de 400. Ao digitalizar e elevar a resolução remota para 85%, a produtividade dobra (135 chamados/técnico) e o Break-Even cai para 370 chamados/mês — tornando a operação lucrativa desde a base atual e gerando ~33% de margem operacional nos 1.000 chamados.`
+      },
+      {
+        id: `qa4`,
+        cat: `financas`,
+        catLabel: `Finanças & Escala`,
+        q: `Por que estruturar 3 planos recorrentes (Bronze, Prata, Ouro) em vez de apenas cobrar por chamado avulso?`,
+        a: `O mercado local de PMEs possui demanda reprimida por suporte preventivo sob assinatura. Os planos recorrentes transformam receita incerta em MRR previsível (66%+ da receita na meta de 1.000 chamados), reduzem incidentes graves via prevenção e alinham o preço ao SLA exigido pelo cliente, gerando ROI positivo pela drástica redução de horas paradas.`
+      },
+      {
+        id: `qa5`,
+        cat: `lgpd`,
+        catLabel: `LGPD & Qualidade`,
+        q: `Quais garantias concretas asseguram conformidade estrita com a LGPD no suporte remoto e no checkout digital?`,
+        a: `O fluxo completo (Entregável 15) aplica 5 pilares: (1) coleta mínima com opt-in explícito e aceite de termos; (2) triagem com controle de acesso baseado em função (RBAC); (3) conexão remota criptografada com geração de token e logs auditáveis de atividade; (4) checkout digital com tokenização e zero armazenamento de dados sensíveis de cartão; (5) canal de acesso/exclusão para o titular e descarte seguro pós-prazo.`
+      },
+      {
+        id: `qa6`,
+        cat: `lgpd`,
+        catLabel: `LGPD & Qualidade`,
+        q: `Como assegurar que o crescimento de +150% no volume não derrube o CSAT abaixo da meta de 90%?`,
+        a: `A qualidade é protegida por três mecanismos integrados: (1) Triagem automatizada por urgência e SLA evitando filas desorganizadas; (2) Capacitação obrigatória TechFox (36h técnicas + 26h comportamentais com CNV e comunicação sem jargões); (3) Dashboard em tempo real com disparo automático de pesquisa CSAT ao fim de todo chamado e alerta imediato ao Gerente de CS sempre que uma nota for inferior a 90%.`
+      }
+    ];
+
+    const MACRO_SCENARIOS = {
+      conservador: {
+        label: `Conservador`,
+        mrrTicket: 142,
+        avulsoTicket: 165,
+        fixedOpex: 31500,
+        projVolumes: [400, 450, 510, 580, 650, 710, 750], // M0, M6, M12, M18, M24, M30, M36
+        projRemote:  [0.40, 0.58, 0.68, 0.74, 0.78, 0.80, 0.82],
+        projMrrPct:  [0.28, 0.38, 0.48, 0.54, 0.60, 0.63, 0.65]
+      },
+      base: {
+        label: `Base`,
+        mrrTicket: 150,
+        avulsoTicket: 180,
+        fixedOpex: 31000,
+        projVolumes: [400, 520, 680, 840, 1000, 1080, 1150],
+        projRemote:  [0.35, 0.65, 0.76, 0.82, 0.85, 0.87, 0.88],
+        projMrrPct:  [0.25, 0.45, 0.58, 0.65, 0.70, 0.73, 0.75]
+      },
+      otimista: {
+        label: `Otimista`,
+        mrrTicket: 162,
+        avulsoTicket: 195,
+        fixedOpex: 32500,
+        projVolumes: [400, 600, 820, 1000, 1180, 1280, 1360],
+        projRemote:  [0.45, 0.72, 0.82, 0.86, 0.88, 0.90, 0.90],
+        projMrrPct:  [0.30, 0.52, 0.65, 0.72, 0.76, 0.78, 0.80]
+      }
+    };
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const DEFAULT_STATE = {
+      selectedBmc: `vp`,
+      volume: 1000,
+      mrrPct: 70,
+      remotePct: 85,
+      capex: 85000,
+      macroScenario: `base`,
+      activePreset: `ano2`,
+      journeyStep: 0,
+      journeyLayer: `all`,
+      workstations: 18,
+      pmeTickets: 7,
+      downtimeCost: 120,
+      qaFilter: `all`,
+      defendedQa: []
+    };
+
+    let appState = Object.assign({}, DEFAULT_STATE);
+    let chartBreakEven = null;
+    let chartProjection = null;
+    let chartRoi = null;
+    let saveTimer = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function formatBRL(val) {
+      const rounded = Math.round(val);
+      return `R$ ` + rounded.toLocaleString(`pt-BR`);
+    }
+
+    function formatBRLDecimal(val) {
+      return `R$ ` + val.toLocaleString(`pt-BR`, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function persistState() {
+      const indicator = document.getElementById(`save-indicator`);
+      if (indicator) indicator.textContent = `Salvando...`;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async function () {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+            await window.notebookAppApi.setAppState(appState);
+          }
+          if (indicator) indicator.textContent = `Estado sincronizado`;
+        } catch (err) {
+          if (indicator) indicator.textContent = `Sessão local ativa`;
+        }
+      }, 150);
+    }
+
+    // =========================================================================
+    // NAVIGATION & UTILITY ACTIONS
+    // =========================================================================
+    function scrollToSection(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function handleResetState(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-arm`);
+        btn.textContent = `Confirmar restauração?`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-arm`);
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i> Restaurar Padrão`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-arm`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i> Restaurar Padrão`;
+      if (window.lucide) window.lucide.createIcons();
+
+      appState = Object.assign({}, DEFAULT_STATE, { defendedQa: [] });
+      syncAllInputsFromState();
+      renderAll();
+      persistState();
+
+      const status = document.getElementById(`global-status`);
+      if (status) {
+        status.className = `status-strip is-positive`;
+        const span = status.querySelector(`span`);
+        if (span) span.innerHTML = `<strong>Parâmetros restaurados:</strong> cenário padrão PTDE (Meta Ano 2 — 1.000 chamados/mês) carregado.`;
+      }
+    }
+
+    function exportSimulationCsv() {
+      const metrics = computeFinancialMetrics(
+        appState.volume,
+        appState.mrrPct,
+        appState.remotePct,
+        appState.capex,
+        appState.macroScenario
+      );
+      const lines = [
+        `Parametro,Valor`,
+        `Projeto,TechFix Digital & Escalavel (PTDE) - PUC-Campinas`,
+        `Cenario Macro,${MACRO_SCENARIOS[appState.macroScenario].label}`,
+        `Volume Mensal de Chamados,${appState.volume}`,
+        `Adocao Planos Recorrentes (%),${appState.mrrPct}%`,
+        `Resolucao Suporte Remoto (%),${appState.remotePct}%`,
+        `CAPEX Inicial (R$),${appState.capex}`,
+        `Receita Mensal Total (R$),${Math.round(metrics.revenue)}`,
+        `MRR Recorrente (R$),${Math.round(metrics.mrrRevenue)}`,
+        `Receita Avulsa (R$),${Math.round(metrics.avulsoRevenue)}`,
+        `OPEX Fixo (R$),${Math.round(metrics.fixedOpex)}`,
+        `OPEX Variavel (R$),${Math.round(metrics.varOpex)}`,
+        `OPEX Total (R$),${Math.round(metrics.totalOpex)}`,
+        `EBITDA Mensal (R$),${Math.round(metrics.ebitda)}`,
+        `Margem EBITDA (%),${metrics.marginPct.toFixed(1)}%`,
+        `Ponto de Equilibrio (chamados/mes),${metrics.breakEvenUnits}`,
+        `Tecnicos Necessarios,${metrics.technicians}`
+      ];
+      const csvContent = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `techfix_ptde_simulacao_${appState.volume}.csv`
+        });
+      }
+      const status = document.getElementById(`global-status`);
+      if (status) {
+        status.className = `status-strip is-positive`;
+        const span = status.querySelector(`span`);
+        if (span) span.innerHTML = `<strong>Exportação concluída:</strong> resumo financeiro (${appState.volume} chamados/mês) gerado em CSV.`;
+      }
+    }
+
+    // =========================================================================
+    // MODULE 1: BMC RENDERING
+    // =========================================================================
+    function selectBmcBlock(key) {
+      if (!BMC_DATA[key]) return;
+      appState.selectedBmc = key;
+      renderBmcInspector();
+      persistState();
+    }
+
+    function renderBmcInspector() {
+      const data = BMC_DATA[appState.selectedBmc] || BMC_DATA.vp;
+      const buttons = document.querySelectorAll(`.bmc-block`);
+      buttons.forEach(function (b) {
+        b.classList.toggle(`is-selected`, b.dataset.bmc === appState.selectedBmc);
+      });
+
+      const codeEl = document.getElementById(`bmc-ins-code`);
+      const titleEl = document.getElementById(`bmc-ins-title`);
+      const sumEl = document.getElementById(`bmc-ins-summary`);
+      const ptsEl = document.getElementById(`bmc-ins-points`);
+      const tagsEl = document.getElementById(`bmc-ins-tags`);
+      const kpiEl = document.getElementById(`bmc-ins-kpi`);
+
+      if (codeEl) codeEl.textContent = data.code;
+      if (titleEl) titleEl.textContent = data.title;
+      if (sumEl) sumEl.textContent = data.summary;
+      if (kpiEl) kpiEl.textContent = data.kpi;
+
+      if (ptsEl) {
+        ptsEl.innerHTML = data.points.map(function (pt) {
+          return `<li>${pt}</li>`;
+        }).join(``);
+      }
+      if (tagsEl) {
+        tagsEl.innerHTML = data.tags.map(function (t) {
+          return `<span class="tag">${t}</span>`;
+        }).join(``);
+      }
+    }
+
+    // =========================================================================
+    // MODULE 2: FINANCIAL SIMULATOR & BREAK-EVEN
+    // =========================================================================
+    function computeFinancialMetrics(volume, mrrPct, remotePct, capex, scenarioKey) {
+      const sc = MACRO_SCENARIOS[scenarioKey] || MACRO_SCENARIOS.base;
+      const mrrShare = mrrPct / 100;
+      const remoteShare = remotePct / 100;
+
+      const mrrCalls = volume * mrrShare;
+      const avulsoCalls = volume * (1 - mrrShare);
+
+      const mrrRevenue = mrrCalls * sc.mrrTicket;
+      const avulsoRevenue = avulsoCalls * sc.avulsoTicket;
+      const revenue = mrrRevenue + avulsoRevenue;
+      const avgTicket = volume > 0 ? revenue / volume : sc.mrrTicket;
+
+      // Unit variable cost: remote R$44 vs onsite R$124 + 12% taxes/gateway fee
+      const unitDirectCost = (remoteShare * 44) + ((1 - remoteShare) * 124);
+      const unitTaxGateway = avgTicket * 0.12;
+      const unitVarCost = unitDirectCost + unitTaxGateway;
+
+      const fixedOpex = sc.fixedOpex;
+      const varOpex = volume * unitVarCost;
+      const totalOpex = fixedOpex + varOpex;
+      const ebitda = revenue - totalOpex;
+      const marginPct = revenue > 0 ? (ebitda / revenue) * 100 : 0;
+
+      const unitContrib = avgTicket - unitVarCost;
+      const breakEvenUnits = unitContrib > 0 ? Math.ceil(fixedOpex / unitContrib) : 9999;
+
+      // Productivity capacity: remote 135 tickets/tech, onsite 65 tickets/tech
+      const effCapPerTech = (remoteShare * 135) + ((1 - remoteShare) * 65);
+      const technicians = Math.max(2, Math.ceil(volume / effCapPerTech));
+      const paybackMonths = ebitda > 0 ? (capex / ebitda) : null;
+
+      return {
+        revenue: revenue,
+        mrrRevenue: mrrRevenue,
+        avulsoRevenue: avulsoRevenue,
+        mrrSharePct: revenue > 0 ? (mrrRevenue / revenue) * 100 : 0,
+        fixedOpex: fixedOpex,
+        varOpex: varOpex,
+        totalOpex: totalOpex,
+        ebitda: ebitda,
+        marginPct: marginPct,
+        unitVarCost: unitVarCost,
+        breakEvenUnits: breakEvenUnits,
+        technicians: technicians,
+        paybackMonths: paybackMonths,
+        avgTicket: avgTicket
+      };
+    }
+
+    function applySimPreset(presetKey) {
+      appState.activePreset = presetKey;
+      if (presetKey === `atual`) {
+        appState.volume = 400;
+        appState.mrrPct = 25;
+        appState.remotePct = 30;
+        appState.macroScenario = `base`;
+      } else if (presetKey === `ano1`) {
+        appState.volume = 700;
+        appState.mrrPct = 55;
+        appState.remotePct = 75;
+        appState.macroScenario = `base`;
+      } else if (presetKey === `ano2`) {
+        appState.volume = 1000;
+        appState.mrrPct = 70;
+        appState.remotePct = 85;
+        appState.macroScenario = `base`;
+      } else if (presetKey === `ano3`) {
+        appState.volume = 1200;
+        appState.mrrPct = 75;
+        appState.remotePct = 88;
+        appState.macroScenario = `otimista`;
+      }
+      syncAllInputsFromState();
+      updateFinancialViews();
+      persistState();
+    }
+
+    function changeMacroScenario(val) {
+      if (!MACRO_SCENARIOS[val]) return;
+      appState.macroScenario = val;
+      appState.activePreset = `custom`;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+
+    // Dedicated Dual-Input Handlers (no snap-back!)
+    function syncVolumeFromSlider(val) {
+      const n = Math.max(200, Math.min(1400, Number(val) || 400));
+      appState.volume = n;
+      appState.activePreset = `custom`;
+      const numEl = document.getElementById(`input-volume`);
+      if (numEl) numEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+    function syncVolumeFromInput(val) {
+      const n = Math.max(200, Math.min(1400, Number(val) || 400));
+      appState.volume = n;
+      appState.activePreset = `custom`;
+      const slEl = document.getElementById(`slider-volume`);
+      if (slEl) slEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+
+    function syncMrrFromSlider(val) {
+      const n = Math.max(10, Math.min(90, Number(val) || 50));
+      appState.mrrPct = n;
+      appState.activePreset = `custom`;
+      const numEl = document.getElementById(`input-mrr`);
+      if (numEl) numEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+    function syncMrrFromInput(val) {
+      const n = Math.max(10, Math.min(90, Number(val) || 50));
+      appState.mrrPct = n;
+      appState.activePreset = `custom`;
+      const slEl = document.getElementById(`slider-mrr`);
+      if (slEl) slEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+
+    function syncRemoteFromSlider(val) {
+      const n = Math.max(20, Math.min(95, Number(val) || 85));
+      appState.remotePct = n;
+      appState.activePreset = `custom`;
+      const numEl = document.getElementById(`input-remote`);
+      if (numEl) numEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+    function syncRemoteFromInput(val) {
+      const n = Math.max(20, Math.min(95, Number(val) || 85));
+      appState.remotePct = n;
+      appState.activePreset = `custom`;
+      const slEl = document.getElementById(`slider-remote`);
+      if (slEl) slEl.value = n;
+      updatePresetHighlight();
+      updateFinancialViews();
+      persistState();
+    }
+
+    function syncCapexFromSlider(val) {
+      const n = Math.max(40000, Math.min(160000, Number(val) || 85000));
+      appState.capex = n;
+      const numEl = document.getElementById(`input-capex`);
+      if (numEl) numEl.value = n;
+      updateFinancialViews();
+      persistState();
+    }
+    function syncCapexFromInput(val) {
+      const n = Math.max(40000, Math.min(160000, Number(val) || 85000));
+      appState.capex = n;
+      const slEl = document.getElementById(`slider-capex`);
+      if (slEl) slEl.value = n;
+      updateFinancialViews();
+      persistState();
+    }
+
+    function updatePresetHighlight() {
+      const map = { atual: `preset-400`, ano1: `preset-700`, ano2: `preset-1000`, ano3: `preset-1200` };
+      Object.keys(map).forEach(function (k) {
+        const btn = document.getElementById(map[k]);
+        if (btn) btn.classList.toggle(`is-active`, appState.activePreset === k);
+      });
+    }
+
+    function updateFinancialViews() {
+      const m = computeFinancialMetrics(
+        appState.volume,
+        appState.mrrPct,
+        appState.remotePct,
+        appState.capex,
+        appState.macroScenario
+      );
+
+      // Update Hero Strip
+      const hv = document.getElementById(`hero-volume`);
+      const hvd = document.getElementById(`hero-volume-delta`);
+      const hrev = document.getElementById(`hero-revenue`);
+      const hmrr = document.getElementById(`hero-mrr-share`);
+      const hmar = document.getElementById(`hero-margin`);
+      const hbe = document.getElementById(`hero-breakeven`);
+      const hrem = document.getElementById(`hero-remote`);
+      const huc = document.getElementById(`hero-unit-cost`);
+
+      const growthVsBase = ((appState.volume - 400) / 400) * 100;
+      const growthSign = growthVsBase >= 0 ? `+` : ``;
+
+      if (hv) hv.textContent = appState.volume.toLocaleString(`pt-BR`);
+      if (hvd) {
+        hvd.textContent = `${growthSign}${Math.round(growthVsBase)}% vs. baseline de 400`;
+        hvd.className = growthVsBase >= 0 ? `kpi-delta is-pos` : `kpi-delta is-neg`;
+      }
+      if (hrev) hrev.textContent = formatBRL(m.revenue);
+      if (hmrr) hmrr.textContent = `MRR Recorrente: ${m.mrrSharePct.toFixed(1)}%`;
+      if (hmar) hmar.textContent = `${m.marginPct.toFixed(1)}%`;
+      if (hbe) {
+        hbe.textContent = `Break-Even: ${m.breakEvenUnits} chamados/mês`;
+        hbe.className = appState.volume >= m.breakEvenUnits ? `kpi-delta is-pos` : `kpi-delta is-neg`;
+      }
+      if (hrem) hrem.textContent = `${appState.remotePct}%`;
+      if (huc) huc.textContent = `Custo variável: ${formatBRLDecimal(m.unitVarCost)}/chamado`;
+
+      // Update Simulator KPIs
+      const sRev = document.getElementById(`sim-rev`);
+      const sMrr = document.getElementById(`sim-mrr-detail`);
+      const sOpex = document.getElementById(`sim-opex`);
+      const sOpexSplit = document.getElementById(`sim-opex-split`);
+      const sEbitda = document.getElementById(`sim-ebitda`);
+      const sMargin = document.getElementById(`sim-margin-pct`);
+      const sBe = document.getElementById(`sim-breakeven`);
+      const sTeam = document.getElementById(`sim-team-size`);
+
+      if (sRev) sRev.textContent = formatBRL(m.revenue);
+      if (sMrr) sMrr.textContent = `MRR: ${formatBRL(m.mrrRevenue)} | Avulso: ${formatBRL(m.avulsoRevenue)}`;
+      if (sOpex) sOpex.textContent = formatBRL(m.totalOpex);
+      if (sOpexSplit) sOpexSplit.textContent = `Fixo: ${formatBRL(m.fixedOpex)} | Var: ${formatBRL(m.varOpex)}`;
+      if (sEbitda) sEbitda.textContent = formatBRL(m.ebitda);
+      if (sMargin) {
+        const pbText = m.paybackMonths ? `${m.paybackMonths.toFixed(1)} meses` : `Sem payback`;
+        sMargin.textContent = `Margem: ${m.marginPct.toFixed(1)}% | Payback: ${pbText}`;
+        sMargin.className = m.ebitda >= 0 ? `kpi-delta is-pos` : `kpi-delta is-neg`;
+      }
+      if (sBe) sBe.textContent = m.breakEvenUnits > 3000 ? `N/A` : String(m.breakEvenUnits);
+      if (sTeam) sTeam.textContent = `Equipe estimada: ${m.technicians} técnicos`;
+
+      updateBreakEvenChart(m);
+      updateProjectionChart();
+    }
+
+    function updateBreakEvenChart(metrics) {
+      const canvas = document.getElementById(`chart-breakeven`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const xVolumes = [0, 200, 400, 600, 800, 1000, 1200, 1400];
+      const revSeries = xVolumes.map(function (v) {
+        return Number(((v * metrics.avgTicket) / 1000).toFixed(1));
+      });
+      const opexSeries = xVolumes.map(function (v) {
+        return Number(((metrics.fixedOpex + (v * metrics.unitVarCost)) / 1000).toFixed(1));
+      });
+      const fixedSeries = xVolumes.map(function () {
+        return Number((metrics.fixedOpex / 1000).toFixed(1));
+      });
+
+      // Highlight current point using a pointRadius array or vertical annotation via bar/point
+      const cBlue = getCssToken(`--data-1`);
+      const cPurple = getCssToken(`--data-2`);
+      const cGray = getCssToken(`--data-context`);
+      const cInk = getCssToken(`--on-surface`);
+      const cMuted = getCssToken(`--on-surface-variant`);
+      const cGrid = getCssToken(`--outline-variant`);
+      const cBg = getCssToken(`--background`);
+
+      const currentPointData = xVolumes.map(function (v) {
+        return Math.abs(v - appState.volume) <= 100 ? Number((metrics.revenue / 1000).toFixed(1)) : null;
+      });
+
+      if (chartBreakEven) {
+        chartBreakEven.data.datasets[0].data = revSeries;
+        chartBreakEven.data.datasets[1].data = opexSeries;
+        chartBreakEven.data.datasets[2].data = fixedSeries;
+        chartBreakEven.data.datasets[3].data = currentPointData;
+        chartBreakEven.update(`none`);
+        return;
+      }
+
+      chartBreakEven = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: xVolumes.map(function (v) { return String(v); }),
+          datasets: [
+            {
+              label: `Receita Total`,
+              data: revSeries,
+              borderColor: cBlue,
+              backgroundColor: cBlue,
+              borderWidth: 2,
+              tension: 0,
+              pointRadius: 2
+            },
+            {
+              label: `OPEX Total`,
+              data: opexSeries,
+              borderColor: cPurple,
+              backgroundColor: cPurple,
+              borderWidth: 2,
+              tension: 0,
+              pointRadius: 2
+            },
+            {
+              label: `OPEX Fixo`,
+              data: fixedSeries,
+              borderColor: cGray,
+              backgroundColor: cGray,
+              borderWidth: 1.5,
+              borderDash: [5, 4],
+              tension: 0,
+              pointRadius: 0
+            },
+            {
+              label: `Escala Simulada`,
+              data: currentPointData,
+              borderColor: cInk,
+              backgroundColor: cBlue,
+              pointRadius: 6,
+              pointBorderWidth: 2,
+              showLine: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: cInk,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cBg,
+              titleColor: cInk,
+              bodyColor: cInk,
+              borderColor: cGrid,
+              borderWidth: 1,
+              cornerRadius: 0,
+              callbacks: {
+                title: function (items) { return `Volume: ${items[0].label} chamados/mês`; },
+                label: function (ctx) { return `${ctx.dataset.label}: R$ ${ctx.parsed.y} mil`; }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: cGrid },
+              ticks: { color: cMuted, font: { family: `IBM Plex Mono`, size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                font: { family: `IBM Plex Mono`, size: 11 },
+                callback: function (v) { return `R$ ${v}k`; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateProjectionChart() {
+      const canvas = document.getElementById(`chart-projection`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const horizons = [`M0`, `M6`, `M12`, `M18`, `M24 (Meta)`, `M30`, `M36`];
+      function getSeries(scKey) {
+        const sc = MACRO_SCENARIOS[scKey];
+        return sc.projVolumes.map(function (vol, idx) {
+          const res = computeFinancialMetrics(
+            vol,
+            sc.projMrrPct[idx] * 100,
+            sc.projRemote[idx] * 100,
+            appState.capex,
+            scKey
+          );
+          return Number((res.ebitda / 1000).toFixed(1));
+        });
+      }
+
+      const dCons = getSeries(`conservador`);
+      const dBase = getSeries(`base`);
+      const dOtim = getSeries(`otimista`);
+
+      const cBlue = getCssToken(`--data-1`);
+      const cTeal = getCssToken(`--data-3`);
+      const cGray = getCssToken(`--data-context`);
+      const cInk = getCssToken(`--on-surface`);
+      const cMuted = getCssToken(`--on-surface-variant`);
+      const cGrid = getCssToken(`--outline-variant`);
+      const cBg = getCssToken(`--background`);
+
+      const wCons = appState.macroScenario === `conservador` ? 3 : 1.5;
+      const wBase = appState.macroScenario === `base` ? 3 : 1.5;
+      const wOtim = appState.macroScenario === `otimista` ? 3 : 1.5;
+
+      if (chartProjection) {
+        chartProjection.data.datasets[0].data = dCons;
+        chartProjection.data.datasets[0].borderWidth = wCons;
+        chartProjection.data.datasets[1].data = dBase;
+        chartProjection.data.datasets[1].borderWidth = wBase;
+        chartProjection.data.datasets[2].data = dOtim;
+        chartProjection.data.datasets[2].borderWidth = wOtim;
+        chartProjection.update(`none`);
+        return;
+      }
+
+      chartProjection = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: horizons,
+          datasets: [
+            {
+              label: `Conservador`,
+              data: dCons,
+              borderColor: cGray,
+              backgroundColor: cGray,
+              borderWidth: wCons,
+              borderDash: [4, 3],
+              tension: 0.1,
+              pointRadius: 2
+            },
+            {
+              label: `Base (PTDE)`,
+              data: dBase,
+              borderColor: cBlue,
+              backgroundColor: cBlue,
+              borderWidth: wBase,
+              tension: 0.1,
+              pointRadius: 3
+            },
+            {
+              label: `Otimista`,
+              data: dOtim,
+              borderColor: cTeal,
+              backgroundColor: cTeal,
+              borderWidth: wOtim,
+              tension: 0.1,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: cInk,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cBg,
+              titleColor: cInk,
+              bodyColor: cInk,
+              borderColor: cGrid,
+              borderWidth: 1,
+              cornerRadius: 0,
+              callbacks: {
+                label: function (ctx) { return `${ctx.dataset.label}: R$ ${ctx.parsed.y} mil/mês`; }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: cGrid },
+              ticks: { color: cMuted, font: { family: `IBM Plex Mono`, size: 11 } }
+            },
+            y: {
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                font: { family: `IBM Plex Mono`, size: 11 },
+                callback: function (v) { return `R$ ${v}k`; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODULE 3: JOURNEY TO-BE (7 STEPS, RACI, SLA, LGPD)
+    // =========================================================================
+    function selectJourneyStep(idx) {
+      if (idx < 0 || idx >= JOURNEY_STEPS.length) return;
+      appState.journeyStep = idx;
+      renderJourneyDetail();
+      persistState();
+    }
+
+    function stepJourney(delta) {
+      const next = (appState.journeyStep + delta + JOURNEY_STEPS.length) % JOURNEY_STEPS.length;
+      selectJourneyStep(next);
+    }
+
+    function setJourneyLayer(layer) {
+      appState.journeyLayer = layer;
+      const layerBtns = document.querySelectorAll(`[data-layer]`);
+      layerBtns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.layer === layer);
+      });
+      renderJourneyLayerHighlights();
+      persistState();
+    }
+
+    function renderJourneyLayerHighlights() {
+      const op = document.getElementById(`panel-op`);
+      const raci = document.getElementById(`panel-raci`);
+      const lgpd = document.getElementById(`panel-lgpd`);
+      const l = appState.journeyLayer;
+
+      if (op) op.style.opacity = (l === `all` || l === `sla`) ? `1` : `0.55`;
+      if (raci) raci.style.opacity = (l === `all` || l === `raci` || l === `sla`) ? `1` : `0.55`;
+      if (lgpd) lgpd.style.opacity = (l === `all` || l === `lgpd`) ? `1` : `0.55`;
+    }
+
+    function renderJourneyDetail() {
+      const step = JOURNEY_STEPS[appState.journeyStep] || JOURNEY_STEPS[0];
+      const stepBtns = document.querySelectorAll(`.journey-step-btn`);
+      stepBtns.forEach(function (b) {
+        b.classList.toggle(`is-active`, Number(b.dataset.step) === appState.journeyStep);
+      });
+
+      const codeEl = document.getElementById(`j-step-code`);
+      const titleEl = document.getElementById(`j-step-title`);
+      const descEl = document.getElementById(`j-step-desc`);
+      const ioEl = document.getElementById(`j-step-io`);
+      const raciEl = document.getElementById(`j-raci-list`);
+      const slaEl = document.getElementById(`j-sla-rule`);
+      const lgpdPillarEl = document.getElementById(`j-lgpd-pillar`);
+      const lgpdCtrlEl = document.getElementById(`j-lgpd-controls`);
+      const lgpdTagsEl = document.getElementById(`j-lgpd-tags`);
+
+      if (codeEl) codeEl.textContent = `ETAPA ${step.num} · OPERAÇÃO TO-BE`;
+      if (titleEl) titleEl.textContent = step.title;
+      if (descEl) descEl.textContent = step.desc;
+      if (slaEl) slaEl.textContent = step.sla;
+      if (lgpdPillarEl) lgpdPillarEl.textContent = step.lgpdPillar;
+
+      if (ioEl) {
+        ioEl.innerHTML = step.io.map(function (item) {
+          return `<li>${item}</li>`;
+        }).join(``);
+      }
+      if (raciEl) {
+        raciEl.innerHTML = step.raci.map(function (r) {
+          const codeClass = r.code === `R` ? `is-r` : (r.code === `A` ? `is-a` : ``);
+          return `<div class="raci-row">
+            <span class="raci-code ${codeClass}">${r.code}</span>
+            <span><strong>${r.role}:</strong> ${r.desc}</span>
+          </div>`;
+        }).join(``);
+      }
+      if (lgpdCtrlEl) {
+        lgpdCtrlEl.innerHTML = step.lgpdControls.map(function (c) {
+          return `<li>${c}</li>`;
+        }).join(``);
+      }
+      if (lgpdTagsEl) {
+        lgpdTagsEl.innerHTML = step.lgpdTags.map(function (t) {
+          return `<span class="tag">${t}</span>`;
+        }).join(``);
+      }
+
+      renderRaciMatrixTable();
+      renderJourneyLayerHighlights();
+    }
+
+    function renderRaciMatrixTable() {
+      const tbody = document.getElementById(`raci-matrix-body`);
+      if (!tbody) return;
+      tbody.innerHTML = RACI_TABLE_ROWS.map(function (row, idx) {
+        const cls = idx === appState.journeyStep ? `class="is-highlighted"` : ``;
+        return `<tr ${cls}>
+          <td><strong>${row.step}</strong></td>
+          <td class="mono">${row.gp}</td>
+          <td class="mono">${row.coord}</td>
+          <td class="mono">${row.lead}</td>
+          <td class="mono">${row.sup}</td>
+          <td class="mono">${row.cs}</td>
+          <td class="mono">${row.dpo}</td>
+        </tr>`;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // MODULE 4: PME PLANS & ROI CALCULATOR
+    // =========================================================================
+    function syncWorkstationsFromSlider(val) {
+      const n = Math.max(5, Math.min(80, Number(val) || 18));
+      appState.workstations = n;
+      const el = document.getElementById(`input-workstations`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+    function syncWorkstationsFromInput(val) {
+      const n = Math.max(5, Math.min(80, Number(val) || 18));
+      appState.workstations = n;
+      const el = document.getElementById(`slider-workstations`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+
+    function syncPmeTicketsFromSlider(val) {
+      const n = Math.max(2, Math.min(20, Number(val) || 7));
+      appState.pmeTickets = n;
+      const el = document.getElementById(`input-pme-tickets`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+    function syncPmeTicketsFromInput(val) {
+      const n = Math.max(2, Math.min(20, Number(val) || 7));
+      appState.pmeTickets = n;
+      const el = document.getElementById(`slider-pme-tickets`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+
+    function syncDowntimeFromSlider(val) {
+      const n = Math.max(50, Math.min(400, Number(val) || 120));
+      appState.downtimeCost = n;
+      const el = document.getElementById(`input-downtime-cost`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+    function syncDowntimeFromInput(val) {
+      const n = Math.max(50, Math.min(400, Number(val) || 120));
+      appState.downtimeCost = n;
+      const el = document.getElementById(`slider-downtime-cost`);
+      if (el) el.value = n;
+      updateRoiViews();
+      persistState();
+    }
+
+    function updateRoiViews() {
+      const tickets = appState.pmeTickets;
+      const hrCost = appState.downtimeCost;
+      const stations = appState.workstations;
+      // Scale downtime exposure by active workstations (1.0x at default 18 stations)
+      const exposureFactor = 0.7 + (stations / 60);
+
+      // Baseline Avulso Tradicional: 6.5h avg downtime per ticket, R$180 direct/ticket
+      const avulsoDirect = tickets * 180;
+      const avulsoHours = tickets * 6.5 * exposureFactor;
+      const avulsoDowntime = avulsoHours * hrCost;
+      const avulsoTotal = avulsoDirect + avulsoDowntime;
+
+      // Bronze: R$490 up to 4 tickets (overage R$150), 15% preventive incident reduction, 3.5h avg downtime
+      const bronzeEffTickets = tickets * 0.85;
+      const bronzeDirect = 490 + Math.max(0, Math.ceil(bronzeEffTickets) - 4) * 150;
+      const bronzeHours = bronzeEffTickets * 3.5 * exposureFactor;
+      const bronzeDowntime = bronzeHours * hrCost;
+      const bronzeTotal = bronzeDirect + bronzeDowntime;
+
+      // Prata: R$960 up to 8 tickets (overage R$135), 25% preventive reduction, 1.8h avg downtime
+      const prataEffTickets = tickets * 0.75;
+      const prataDirect = 960 + Math.max(0, Math.ceil(prataEffTickets) - 8) * 135;
+      const prataHours = prataEffTickets * 1.8 * exposureFactor;
+      const prataDowntime = prataHours * hrCost;
+      const prataTotal = prataDirect + prataDowntime;
+
+      // Ouro: R$1.890 up to 14 tickets (overage R$120), 35% preventive reduction, 0.7h avg downtime
+      const ouroEffTickets = tickets * 0.65;
+      const ouroDirect = 1890 + Math.max(0, Math.ceil(ouroEffTickets) - 14) * 120;
+      const ouroHours = ouroEffTickets * 0.7 * exposureFactor;
+      const ouroDowntime = ouroHours * hrCost;
+      const ouroTotal = ouroDirect + ouroDowntime;
+
+      const options = [
+        { name: `Plano Bronze`, total: bronzeTotal, direct: bronzeDirect, hours: bronzeHours },
+        { name: `Plano Prata`, total: prataTotal, direct: prataDirect, hours: prataHours },
+        { name: `Plano Ouro`, total: ouroTotal, direct: ouroDirect, hours: ouroHours }
+      ];
+      options.sort(function (a, b) { return a.total - b.total; });
+      const best = options[0];
+
+      const savings = Math.max(0, avulsoTotal - best.total);
+      const hoursSaved = Math.max(0, avulsoHours - best.hours);
+      const roiPct = best.direct > 0 ? ((savings / best.direct) * 100) : 0;
+
+      const elBest = document.getElementById(`roi-best-plan`);
+      const elSav = document.getElementById(`roi-monthly-savings`);
+      const elHrs = document.getElementById(`roi-hours-saved`);
+      const elRoi = document.getElementById(`roi-pct`);
+      const elCmp = document.getElementById(`roi-compare-avulso`);
+
+      if (elBest) elBest.textContent = best.name;
+      if (elSav) elSav.textContent = formatBRL(savings);
+      if (elHrs) elHrs.textContent = `${hoursSaved.toFixed(1)}h produtivas recuperadas/mês`;
+      if (elRoi) elRoi.textContent = `${Math.round(roiPct)}%`;
+      if (elCmp) elCmp.textContent = `vs. ${formatBRL(avulsoTotal)} no modelo avulso`;
+
+      updateRoiChart(
+        [avulsoDirect, bronzeDirect, prataDirect, ouroDirect],
+        [avulsoDowntime, bronzeDowntime, prataDowntime, ouroDowntime]
+      );
+    }
+
+    function updateRoiChart(directArr, downtimeArr) {
+      const canvas = document.getElementById(`chart-roi`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cBlue = getCssToken(`--data-1`);
+      const cGray = getCssToken(`--data-context`);
+      const cInk = getCssToken(`--on-surface`);
+      const cMuted = getCssToken(`--on-surface-variant`);
+      const cGrid = getCssToken(`--outline-variant`);
+      const cBg = getCssToken(`--background`);
+
+      const directRounded = directArr.map(function (v) { return Math.round(v); });
+      const downRounded = downtimeArr.map(function (v) { return Math.round(v); });
+
+      if (chartRoi) {
+        chartRoi.data.datasets[0].data = directRounded;
+        chartRoi.data.datasets[1].data = downRounded;
+        chartRoi.update(`none`);
+        return;
+      }
+
+      chartRoi = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: [`Avulso Tradicional`, `Plano Bronze`, `Plano Prata`, `Plano Ouro`],
+          datasets: [
+            {
+              label: `Valor do Serviço / Contrato`,
+              data: directRounded,
+              backgroundColor: cBlue,
+              borderRadius: 0
+            },
+            {
+              label: `Custo de Máquina Parada (Downtime)`,
+              data: downRounded,
+              backgroundColor: cGray,
+              borderRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: cInk,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cBg,
+              titleColor: cInk,
+              bodyColor: cInk,
+              borderColor: cGrid,
+              borderWidth: 1,
+              cornerRadius: 0,
+              callbacks: {
+                label: function (ctx) { return `${ctx.dataset.label}: R$ ${ctx.parsed.y.toLocaleString(`pt-BR`)}`; }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { color: cInk, font: { family: `IBM Plex Sans`, size: 12 } }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                font: { family: `IBM Plex Mono`, size: 11 },
+                callback: function (v) { return `R$ ${v.toLocaleString(`pt-BR`)}`; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODULE 5: THESIS Q&A DEFENSE
+    // =========================================================================
+    function filterQa(cat) {
+      appState.qaFilter = cat;
+      const btns = document.querySelectorAll(`[data-qa]`);
+      btns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.qa === cat);
+      });
+      renderQaList();
+      persistState();
+    }
+
+    function toggleQaDefended(id) {
+      const idx = appState.defendedQa.indexOf(id);
+      if (idx === -1) {
+        appState.defendedQa.push(id);
+      } else {
+        appState.defendedQa.splice(idx, 1);
+      }
+      renderQaList();
+      persistState();
+    }
+
+    function renderQaList() {
+      const listEl = document.getElementById(`qa-list`);
+      const progEl = document.getElementById(`qa-progress-text`);
+      if (progEl) {
+        progEl.textContent = `${appState.defendedQa.length} de ${QA_ITEMS.length} tópicos marcados como defendidos na banca`;
+      }
+      if (!listEl) return;
+
+      const filtered = QA_ITEMS.filter(function (item) {
+        return appState.qaFilter === `all` || item.cat === appState.qaFilter;
+      });
+
+      listEl.innerHTML = filtered.map(function (item) {
+        const isDef = appState.defendedQa.indexOf(item.id) !== -1;
+        const cardCls = isDef ? `qa-item is-defended` : `qa-item`;
+        const tagCls = isDef ? `tag tag-positive` : `tag tag-neutral`;
+        const btnCls = isDef ? `btn btn-compact btn-secondary` : `btn btn-compact btn-primary`;
+        const btnLabel = isDef ? `✓ Defendido na Banca` : `Marcar como Defendido`;
+
+        return `<article class="${cardCls}">
+          <div class="qa-head">
+            <div>
+              <span class="${tagCls}">${item.catLabel}</span>
+              <h4 class="qa-question" style="margin-top: var(--space-xs);">${item.q}</h4>
+            </div>
+            <button type="button" class="${btnCls}" onclick="toggleQaDefended('${item.id}')">${btnLabel}</button>
+          </div>
+          <p class="qa-answer">${item.a}</p>
+        </article>`;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & STATE HYDRATION
+    // =========================================================================
+    function syncAllInputsFromState() {
+      const pairs = [
+        [`slider-volume`, appState.volume],
+        [`input-volume`, appState.volume],
+        [`slider-mrr`, appState.mrrPct],
+        [`input-mrr`, appState.mrrPct],
+        [`slider-remote`, appState.remotePct],
+        [`input-remote`, appState.remotePct],
+        [`slider-capex`, appState.capex],
+        [`input-capex`, appState.capex],
+        [`sim-scenario-select`, appState.macroScenario],
+        [`slider-workstations`, appState.workstations],
+        [`input-workstations`, appState.workstations],
+        [`slider-pme-tickets`, appState.pmeTickets],
+        [`input-pme-tickets`, appState.pmeTickets],
+        [`slider-downtime-cost`, appState.downtimeCost],
+        [`input-downtime-cost`, appState.downtimeCost]
+      ];
+      pairs.forEach(function (pair) {
+        const el = document.getElementById(pair[0]);
+        if (el) el.value = pair[1];
+      });
+      updatePresetHighlight();
+
+      const layerBtns = document.querySelectorAll(`[data-layer]`);
+      layerBtns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.layer === appState.journeyLayer);
+      });
+      const qaBtns = document.querySelectorAll(`[data-qa]`);
+      qaBtns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.qa === appState.qaFilter);
+      });
+    }
+
+    function renderAll() {
+      renderBmcInspector();
+      updateFinancialViews();
+      renderJourneyDetail();
+      updateRoiViews();
+      renderQaList();
+    }
+
+    async function initApp() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+            if (!Array.isArray(appState.defendedQa)) appState.defendedQa = [];
+          }
+        }
+      } catch (err) {
+        // Fallback to default state safely
+      }
+
+      syncAllInputsFromState();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
